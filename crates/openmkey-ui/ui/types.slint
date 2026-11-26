@@ -1,0 +1,149 @@
+export struct DeviceItem {
+    id: string,
+    name: string,
+    subtitle: string,
+    kind: int,          // 0 mouse, 1 keyboard, 2 receiver, 3 other
+    battery: int,       // -1 = none
+    charging: bool,
+    support: string,
+    level: int,         // 0 native, 1 bridge, 2 experimental, 3 read-only, 4 demo
+}
+
+export struct DpiStageUi {
+    x: int,
+    y: int,
+    color: color,
+}
+
+export struct ButtonUi {
+    index: int,
+    name: string,
+    action: string,
+}
+
+export struct KeyUi {
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    row: int,
+    col: int,
+    label: string,
+    code: int,
+    kind: int,          // 0 basic, 1 modifier, 2 layer/function, 3 transparent/none
+    small: bool,
+}
+
+export struct PickerKey {
+    code: int,
+    label: string,
+}
+
+export struct MacroStepUi {
+    kind: int,          // 0 down, 1 up, 2 tap, 3 mouse down, 4 mouse up, 5 click, 6 delay, 7 loop start, 8 loop end
+    label: string,
+    value: int,
+}
+
+export struct NamedItem {
+    name: string,
+    detail: string,
+    active: bool,
+}
+
+export struct LogLine {
+    text: string,
+    dir: int,           // 0 out, 1 in, 2 info, 3 error
+}
+
+export struct Caps {
+    has-dpi: bool,
+    dpi-min: int,
+    dpi-max: int,
+    dpi-step: int,
+    dpi-max-stages: int,
+    dpi-min-stages: int,
+    dpi-xy: bool,
+    dpi-colors: bool,
+    polling: [int],
+    polling-labels: [string],
+    has-lod: bool,
+    lod-presets: [int],
+    lod-labels: [string],
+    lod-fine: bool,
+    lod-min: int,
+    lod-max: int,
+    motion-sync: bool,
+    ripple: bool,
+    angle: bool,
+    sensor-modes: [string],
+    calibration: bool,
+    long-range: bool,
+    has-debounce: bool,
+    debounce-min: int,
+    debounce-max: int,
+    debounce-step: int,
+    debounce-values: [int],
+    debounce-labels: [string],
+    has-sleep: bool,
+    sleep-min: int,
+    sleep-max: int,
+    sleep-step: int,
+    power-save: bool,
+    battery: bool,
+    buttons: bool,
+    onboard-profiles: int,
+    macros: bool,
+    macro-slots: int,
+    sensor-led: bool,
+    pairing: bool,
+    factory-reset: bool,
+    keyboard: bool,
+    layers: int,
+    actuation: bool,
+    act-min: int,
+    act-max: int,
+    rapid-trigger: bool,
+    raw: bool,
+    empty: bool,
+}
+
+export struct StateUi {
+    stages: [DpiStageUi],
+    active-stage: int,
+    polling: int,
+    polling-index: int,
+    lod: int,
+    lod-index: int,
+    motion-sync: bool,
+    ripple: bool,
+    angle: bool,
+    sensor-mode: int,
+    long-range: bool,
+    debounce: int,
+    debounce-index: int,
+    sleep: int,
+    power-save: bool,
+    battery: int,
+    charging: bool,
+    voltage: int,
+    profile: int,
+    actuation: int,
+    rapid-trigger: bool,
+    sensor-led: color,
+}
+
+export struct InfoUi {
+    name: string,
+    vendor: string,
+    vidpid: string,
+    driver: string,
+    support: string,
+    level: int,
+    connection: string,
+    firmware: string,
+    serial: string,
+    path: string,
+    kind: int,
+    notes: [string],
+}

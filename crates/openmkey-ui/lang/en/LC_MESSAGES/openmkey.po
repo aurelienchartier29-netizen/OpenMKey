@@ -1,0 +1,823 @@
+# OpenMKey — English translation of the interface (source language: French).
+# Checked by scripts/check-translations.py.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Profil embarqué"
+msgstr "Onboard profile"
+
+msgid "Aucun périphérique configurable"
+msgstr "No configurable device"
+
+msgid "Recherche des périphériques…"
+msgstr "Looking for devices…"
+
+msgid "Certains périphériques HID ne sont pas accessibles : installez les règles udev, puis rebranchez vos appareils."
+msgstr "Some HID devices are not accessible: install the udev rules, then replug your devices."
+
+msgid "Branchez une souris ou un clavier pris en charge (ATK/VXE/VGN, Pulsar, Logitech, Razer, claviers QMK/VIA/Vial) ou démarrez ratbagd / OpenRazer."
+msgstr "Plug in a supported mouse or keyboard (ATK/VXE/VGN, Pulsar, Logitech, Razer, QMK/VIA/Vial keyboards) or start ratbagd / OpenRazer."
+
+msgid "Installer les règles udev"
+msgstr "Install the udev rules"
+
+msgid "Essayer la démo"
+msgstr "Try the demo"
+
+msgid "Actualiser"
+msgstr "Refresh"
+
+msgid "Profils & applications"
+msgstr "Profiles & applications"
+
+msgid "Console HID"
+msgstr "HID console"
+
+msgid "Paramètres"
+msgstr "Settings"
+
+msgid " · mise à jour dispo"
+msgstr " · update available"
+
+msgid "Analyse…"
+msgstr "Scanning…"
+
+msgid "Rechercher"
+msgstr "Search"
+
+msgid "PÉRIPHÉRIQUES · "
+msgstr "DEVICES · "
+
+msgid "Aucun appareil détecté."
+msgstr "No device detected."
+
+msgid "Recherche…"
+msgstr "Searching…"
+
+msgid "Profils"
+msgstr "Profiles"
+
+msgid "Console"
+msgstr "Console"
+
+msgid "Ces logiciels modifient aussi les réglages des souris : "
+msgstr "These programs also change mouse settings: "
+
+msgid ". Évitez de changer le même appareil dans les deux applications."
+msgstr ". Avoid changing the same device in both applications."
+
+msgid "Périphérique reconnu mais aucun réglage n'est disponible via ce pilote. Consultez les notes ci-dessous."
+msgstr "Device recognised, but this driver offers no setting. See the notes below."
+
+msgid "Échange…"
+msgstr "Talking…"
+
+msgid "Annuler"
+msgstr "Undo"
+
+msgid "Touche ["
+msgstr "Key ["
+
+msgid "Sélectionnez une touche à remapper"
+msgstr "Select a key to remap"
+
+msgid "Point d'actionnement et Rapid Trigger (claviers magnétiques)"
+msgstr "Actuation point and Rapid Trigger (magnetic keyboards)"
+
+msgid "Point d'actionnement"
+msgstr "Actuation point"
+
+msgid "Réarmement dès que la touche remonte, quelle que soit sa position"
+msgstr "Resets as soon as the key moves up, wherever it is"
+
+msgid "Macros embarquées"
+msgstr "Onboard macros"
+
+msgid " emplacements dans le firmware"
+msgstr " slots in the firmware"
+
+msgid "Composez vos macros (touches, délais, boucles) dans l'éditeur, puis envoyez-les vers un emplacement M0…M"
+msgstr "Build your macros (keys, delays, loops) in the editor, then send them to a slot M0…M"
+
+msgid ". Assignez ensuite la touche « M n » dans la disposition."
+msgstr ". Then assign the “M n” key in the layout."
+
+msgid "Ouvrir l'éditeur de macros"
+msgstr "Open the macro editor"
+
+msgid "Disposition & couches"
+msgstr "Layout & layers"
+
+msgid " couches · cliquez une touche puis choisissez son nouveau code"
+msgstr " layers · click a key, then pick its new code"
+
+msgid "Définition VIA requise"
+msgstr "VIA definition required"
+
+msgid "Ce clavier VIA n'embarque pas sa disposition (contrairement à Vial)."
+msgstr "This VIA keyboard does not carry its layout (unlike Vial)."
+
+msgid "Téléchargez le fichier JSON VIA de votre clavier (site du fabricant, ex. Keychron, ou dépôt the-via/keyboards) puis indiquez son chemin."
+msgstr "Download your keyboard's VIA JSON file (maker's website, e.g. Keychron, or the the-via/keyboards repository), then give its path."
+
+msgid "/home/vous/Téléchargements/keychron_q1.json"
+msgstr "/home/you/Downloads/keychron_q1.json"
+
+msgid "Charger"
+msgstr "Load"
+
+msgid "Couche 0"
+msgstr "Layer 0"
+
+msgid "Actif"
+msgstr "Active"
+
+msgid "Palier "
+msgstr "Stage "
+
+msgid "Capteur · paliers DPI"
+msgstr "Sensor · DPI stages"
+
+msgid "Palier actif "
+msgstr "Active stage "
+
+msgid " DPI · plage "
+msgstr " DPI · range "
+
+msgid "Sensibilité du palier "
+msgstr "Sensitivity of stage "
+
+msgid " · axe X"
+msgstr " · X axis"
+
+msgid "Axe Y"
+msgstr "Y axis"
+
+msgid "Préréglages"
+msgstr "Presets"
+
+msgid "X / Y liés"
+msgstr "X / Y linked"
+
+msgid "Couleur LED"
+msgstr "LED colour"
+
+msgid "Teinte"
+msgstr "Hue"
+
+msgid "Fréquence d'interrogation"
+msgstr "Polling rate"
+
+msgid " µs entre rapports"
+msgstr " µs between reports"
+
+msgid "Au-delà de 1000 Hz, branchez le dongle 4K/8K sur un port USB direct (pas de hub) ; la charge CPU augmente."
+msgstr "Above 1000 Hz, plug the 4K/8K dongle into a direct USB port (no hub); CPU load goes up."
+
+msgid "Distance de décollage (LOD)"
+msgstr "Lift-off distance (LOD)"
+
+msgid "Le capteur cesse de suivre à "
+msgstr "The sensor stops tracking at "
+
+msgid "Réglage fin (au dixième)"
+msgstr "Fine tuning (tenths)"
+
+msgid "Traitement du capteur"
+msgstr "Sensor processing"
+
+msgid "Options du firmware (PAW3395 / PAW3950…)"
+msgstr "Firmware options (PAW3395 / PAW3950…)"
+
+msgid "Mode performance"
+msgstr "Performance mode"
+
+msgid "Aligne les lectures capteur sur l'interrogation USB (+~0,5 ms de latence)"
+msgstr "Aligns sensor reads with USB polling (+~0.5 ms latency)"
+
+msgid "Lisse le bruit du capteur à très haute sensibilité"
+msgstr "Smooths sensor noise at very high sensitivity"
+
+msgid "Corrige les tracés vers des lignes droites"
+msgstr "Straightens movements into lines"
+
+msgid "Mode longue portée"
+msgstr "Long-range mode"
+
+msgid "Puissance radio accrue (autonomie réduite)"
+msgstr "Higher radio power (shorter battery life)"
+
+msgid "Calibrer sur la surface actuelle"
+msgstr "Calibrate on the current surface"
+
+msgid "Clics · anti-rebond"
+msgstr "Clicks · debounce"
+
+msgid "Délai de debounce des switchs : "
+msgstr "Switch debounce time: "
+
+msgid "Debounce"
+msgstr "Debounce"
+
+msgid "0–2 ms : réactivité maximale, risque de double-clic sur switchs usés. 4–8 ms : compromis recommandé."
+msgstr "0–2 ms: fastest, risk of double clicks with worn switches. 4–8 ms: recommended balance."
+
+msgid "Sans-fil & énergie"
+msgstr "Wireless & power"
+
+msgid "En charge"
+msgstr "Charging"
+
+msgid "Sur batterie"
+msgstr "On battery"
+
+msgid "Batterie indisponible (veille ?)"
+msgstr "Battery unavailable (asleep?)"
+
+msgid "Alimentation USB"
+msgstr "USB powered"
+
+msgid "Tension "
+msgstr "Voltage "
+
+msgid "Niveau rapporté par l'appareil"
+msgstr "Level reported by the device"
+
+msgid "Mise en veille après"
+msgstr "Sleep after"
+
+msgid "Économie d'énergie"
+msgstr "Power saving"
+
+msgid "Réduit la fréquence d'interrogation au repos"
+msgstr "Lowers the polling rate when idle"
+
+msgid "Appairer avec le dongle 4K/8K"
+msgstr "Pair with the 4K/8K dongle"
+
+msgid "LED du capteur"
+msgstr "Sensor LED"
+
+msgid "Sous la souris · l'éclairage RGB reste géré par TuxRGB"
+msgstr "Under the mouse · RGB lighting stays with TuxRGB"
+
+msgid "Couleur de la petite LED placée à côté du capteur. Elle ne change que lorsque vous choisissez une couleur ici."
+msgstr "Colour of the small LED next to the sensor. It only changes when you pick a colour here."
+
+msgid "Boutons"
+msgstr "Buttons"
+
+msgid "Remappage écrit dans la mémoire de l'appareil"
+msgstr "Remapping stored in the device's memory"
+
+msgid "Appareil"
+msgstr "Device"
+
+msgid "Relire l'appareil"
+msgstr "Read the device again"
+
+msgid "Restaurer les valeurs d'origine"
+msgstr "Restore the original values"
+
+msgid "Confirmer la réinitialisation"
+msgstr "Confirm the reset"
+
+msgid "Réglages d'usine"
+msgstr "Factory settings"
+
+msgid "Absent"
+msgstr "Missing"
+
+msgid "Configuration initiale"
+msgstr "First-time setup"
+
+msgid "Bienvenue"
+msgstr "Welcome"
+
+msgid "Accès aux périphériques"
+msgstr "Device access"
+
+msgid "Appareils"
+msgstr "Devices"
+
+msgid "Pilotes complémentaires"
+msgstr "Extra drivers"
+
+msgid "Préférences"
+msgstr "Preferences"
+
+msgid "C'est prêt"
+msgstr "All set"
+
+msgid "Passer"
+msgstr "Skip"
+
+msgid "Bienvenue dans OpenMKey"
+msgstr "Welcome to OpenMKey"
+
+msgid "Réglez vos souris et claviers gaming sous Linux : paliers DPI, fréquence jusqu'à 8 kHz, LOD, Motion Sync, boutons, macros, couleur de la LED du capteur. L'éclairage RGB reste géré par TuxRGB. Quelques étapes rapides et tout fonctionnera du premier coup."
+msgstr "Tune your gaming mice and keyboards on Linux: DPI stages, polling up to 8 kHz, LOD, Motion Sync, buttons, macros, sensor LED colour. RGB lighting stays with TuxRGB. A few quick steps and everything works the first time."
+
+msgid "Réglages matériels complets"
+msgstr "Complete hardware settings"
+
+msgid "DPI X/Y par palier, polling 125 Hz → 8 kHz, LOD, anti-rebond, veille, profils embarqués."
+msgstr "X/Y DPI per stage, polling 125 Hz → 8 kHz, LOD, debounce, sleep, onboard profiles."
+
+msgid "Protocoles ouverts"
+msgstr "Open protocols"
+
+msgid "ATK · VXE · VGN · Pulsar, Logitech HID++, Razer, QMK/VIA/Vial et libratbag."
+msgstr "ATK · VXE · VGN · Pulsar, Logitech HID++, Razer, QMK/VIA/Vial and libratbag."
+
+msgid "Profils par application"
+msgstr "Per-application profiles"
+
+msgid "Votre configuration change toute seule selon le jeu ou le logiciel lancé, et s'applique dès qu'un appareil est branché."
+msgstr "Your settings follow the game or program you run, and are applied as soon as a device is plugged in."
+
+msgid "Linux réserve par défaut les interfaces HID brutes (hidraw) à l'administrateur. Les règles udev d'OpenMKey donnent l'accès à la personne connectée à la session (uaccess), uniquement pour les fabricants de périphériques gaming connus. Aucun périphérique n'est ouvert en écriture pour tout le monde."
+msgstr "By default Linux keeps raw HID interfaces (hidraw) for the administrator. OpenMKey's udev rules give access to the person logged into the session (uaccess), only for known gaming device makers. No device is ever made writable for everybody."
+
+msgid "Règles installées"
+msgstr "Rules installed"
+
+msgid "Règles d'une ancienne version : réinstallez-les"
+msgstr "Rules from an older version: reinstall them"
+
+msgid "Règles non installées"
+msgstr "Rules not installed"
+
+msgid "Débranchez puis rebranchez vos souris et claviers pour appliquer les droits."
+msgstr "Unplug and replug your mice and keyboards to apply the permissions."
+
+msgid "{} nœud(s) hidraw actuellement inaccessible(s) pour votre utilisateur."
+msgstr "{} hidraw node(s) currently not accessible to your user."
+
+msgid "Macros logicielles (uinput)"
+msgstr "Software macros (uinput)"
+
+msgid "Autorise le clavier virtuel qui teste et joue vos macros"
+msgstr "Allows the virtual keyboard that tests and plays your macros"
+
+msgid "Réinstaller les règles"
+msgstr "Reinstall the rules"
+
+msgid "Installer les règles"
+msgstr "Install the rules"
+
+msgid "Le mot de passe administrateur est demandé une seule fois (pkexec). Un petit programme d'aide écrit uniquement /etc/udev/rules.d/70-openmkey.rules après l'avoir vérifié ligne par ligne, puis recharge udev. OpenMKey lui-même ne tourne jamais en root."
+msgstr "The administrator password is asked once (pkexec). A small helper writes only /etc/udev/rules.d/70-openmkey.rules after checking it line by line, then reloads udev. OpenMKey itself never runs as root."
+
+msgid "Vos appareils"
+msgstr "Your devices"
+
+msgid "Voici ce qu'OpenMKey a détecté. Les nouveaux appareils sont reconnus dès qu'ils sont branchés, sans relancer l'application."
+msgstr "Here is what OpenMKey detected. New devices are recognised as soon as they are plugged in, without restarting the application."
+
+msgid "Détection des périphériques…"
+msgstr "Detecting devices…"
+
+msgid "Aucun périphérique configurable n'est détecté pour l'instant."
+msgstr "No configurable device detected yet."
+
+msgid "Ces logiciels modifient aussi les réglages des souris : {}. Évitez de changer le même appareil dans les deux applications. TuxRGB et OpenRGB peuvent rester ouverts."
+msgstr "These programs also change mouse settings: {}. Avoid changing the same device in both applications. TuxRGB and OpenRGB can stay open."
+
+msgid "Tous vos périphériques sont-ils reconnus ?"
+msgstr "Are all your devices recognised?"
+
+msgid "Oui, tout est là"
+msgstr "Yes, all there"
+
+msgid "Non, il en manque"
+msgstr "No, some are missing"
+
+msgid "Fermez Piper, Solaar, Polychromatic ou le démon OpenRazer s'ils pilotent le même appareil, puis cliquez sur « Rechercher à nouveau »."
+msgstr "Close Piper, Solaar, Polychromatic or the OpenRazer daemon if they drive the same device, then click “Search again”."
+
+msgid "Débranchez puis rebranchez la souris, le clavier ou le dongle : les droits d'accès s'appliquent au branchement."
+msgstr "Unplug and replug the mouse, keyboard or dongle: access rights are applied when it is plugged in."
+
+msgid "Les règles udev sont installées. Si l'appareil reste absent, sa marque n'est peut-être pas encore connue : signalez-la sur GitHub avec la sortie de « openmkey --list »."
+msgstr "The udev rules are installed. If the device is still missing, its brand may not be known yet: report it on GitHub with the output of “openmkey --list”."
+
+msgid "Installez les règles udev (étape précédente) : sans elles, Linux bloque l'accès aux réglages."
+msgstr "Install the udev rules (previous step): without them, Linux blocks access to the settings."
+
+msgid "Souris sans fil : bougez-la pour la sortir de veille, ou branchez-la en USB le temps de la configuration."
+msgstr "Wireless mouse: move it to wake it up, or plug it in over USB while you configure it."
+
+msgid "Certaines marques passent par libratbag ou OpenRazer : voyez l'étape suivante."
+msgstr "Some brands go through libratbag or OpenRazer: see the next step."
+
+msgid "Rechercher à nouveau"
+msgstr "Search again"
+
+msgid "Facultatif. OpenMKey pilote nativement ATK/VXE/VGN, Pulsar, Logitech, Razer et les claviers QMK/VIA. Ces services libres ajoutent d'autres marques ; OpenMKey les utilise automatiquement s'ils sont présents."
+msgstr "Optional. OpenMKey drives ATK/VXE/VGN, Pulsar, Logitech, Razer and QMK/VIA keyboards natively. These free services add more brands; OpenMKey uses them automatically when they are present."
+
+msgid "Système détecté : {}"
+msgstr "Detected system: {}"
+
+msgid "SteelSeries, Glorious, Roccat, ASUS, Logitech : paliers DPI, boutons et profils embarqués."
+msgstr "SteelSeries, Glorious, Roccat, ASUS, Logitech: DPI stages, buttons and onboard profiles."
+
+msgid "Souris et claviers Razer (pilote noyau + démon). OpenMKey n'y règle que le DPI, la fréquence et la veille."
+msgstr "Razer mice and keyboards (kernel driver + daemon). OpenMKey only sets DPI, polling rate and sleep there."
+
+msgid "Vérifier à nouveau"
+msgstr "Check again"
+
+msgid "Vos préférences"
+msgstr "Your preferences"
+
+msgid "Suivre le thème de KDE"
+msgstr "Follow the KDE theme"
+
+msgid "Couleurs, accent et mode clair / sombre du bureau, mis à jour en direct"
+msgstr "Desktop colours, accent and light / dark mode, updated live"
+
+msgid "Thème de l'application"
+msgstr "Application theme"
+
+msgid "Clair"
+msgstr "Light"
+
+msgid "Sombre"
+msgstr "Dark"
+
+msgid "Couleur de l'interface"
+msgstr "Interface colour"
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Automatique"
+msgstr "Automatic"
+
+msgid "Lancer à l'ouverture de session"
+msgstr "Start when I log in"
+
+msgid "Vos profils s'appliquent dès la connexion"
+msgstr "Your profiles apply right after login"
+
+msgid "Rester actif en arrière-plan"
+msgstr "Keep running in the background"
+
+msgid "Fermer la fenêtre garde OpenMKey dans la zone de notification jusqu'à l'extinction"
+msgstr "Closing the window keeps OpenMKey in the system tray until shutdown"
+
+msgid "Rechercher les mises à jour"
+msgstr "Check for updates"
+
+msgid "Nouvelles versions publiées sur GitHub"
+msgstr "New versions published on GitHub"
+
+msgid "Ajouter au menu des applications"
+msgstr "Add to the application menu"
+
+msgid "Raccourci et icône dans votre lanceur"
+msgstr "Shortcut and icon in your launcher"
+
+msgid "Le menu des applications est déjà géré par {} : OpenMKey n'ajoute pas d'entrée en double."
+msgstr "The application menu is already handled by {}: OpenMKey adds no duplicate entry."
+
+msgid "Tout est prêt !"
+msgstr "All set!"
+
+msgid "{} périphérique(s) détecté(s). Vous pourrez revenir à cet assistant depuis les Paramètres."
+msgstr "{} device(s) detected. You can come back to this wizard from Settings."
+
+msgid "Aucun périphérique configurable pour l'instant. Branchez-en un, il sera détecté automatiquement."
+msgstr "No configurable device yet. Plug one in and it will be detected automatically."
+
+msgid "Activer les périphériques de démo"
+msgstr "Enable the demo devices"
+
+msgid "Retour"
+msgstr "Back"
+
+msgid "Ouvrir OpenMKey"
+msgstr "Open OpenMKey"
+
+msgid "Commencer"
+msgstr "Get started"
+
+msgid "Continuer"
+msgstr "Continue"
+
+msgid "Bibliothèque"
+msgstr "Library"
+
+msgid " macro(s) · enregistrées localement"
+msgstr " macro(s) · stored locally"
+
+msgid "Nouvelle macro"
+msgstr "New macro"
+
+msgid "Éditeur de macro"
+msgstr "Macro editor"
+
+msgid " étape(s) · touches, clics, délais et boucles"
+msgstr " step(s) · keys, clicks, delays and loops"
+
+msgid "Nom de la macro"
+msgstr "Macro name"
+
+msgid "Enregistrement… tapez au clavier (délais capturés), puis Stop."
+msgstr "Recording… type on the keyboard (delays are captured), then Stop."
+
+msgid "Enregistrer depuis le clavier"
+msgstr "Record from the keyboard"
+
+msgid "+ Touche"
+msgstr "+ Key"
+
+msgid "Clic gauche"
+msgstr "Left click"
+
+msgid "Clic droit"
+msgstr "Right click"
+
+msgid "Clic milieu"
+msgstr "Middle click"
+
+msgid "Précédent"
+msgstr "Back"
+
+msgid "Suivant"
+msgstr "Forward"
+
+msgid "+ Clic souris"
+msgstr "+ Mouse click"
+
+msgid "Délai"
+msgstr "Delay"
+
+msgid "Boucle"
+msgstr "Loop"
+
+msgid "Fin de boucle"
+msgstr "End of loop"
+
+msgid "Macro vide : enregistrez au clavier ou ajoutez des étapes."
+msgstr "Empty macro: record from the keyboard or add steps."
+
+msgid "Lecture…"
+msgstr "Playing…"
+
+msgid "Tester"
+msgstr "Test"
+
+msgid "Envoyer à l'appareil"
+msgstr "Send to the device"
+
+msgid "Le test passe par /dev/uinput (option « macros logicielles » des règles udev). Les claviers VIA/QMK déroulent les boucles à l'envoi."
+msgstr "Testing goes through /dev/uinput (“software macros” option of the udev rules). VIA/QMK keyboards unroll loops when sending."
+
+msgid "Profils automatiques par application"
+msgstr "Automatic per-application profiles"
+
+msgid "Détection : "
+msgstr "Detection: "
+
+msgid "Bascule automatique"
+msgstr "Automatic switching"
+
+msgid "Applique le profil associé à l'application au premier plan (ou au processus lancé)"
+msgstr "Applies the profile linked to the application in the foreground (or the running process)"
+
+msgid "Au premier plan : "
+msgstr "In the foreground: "
+
+msgid "inconnu"
+msgstr "unknown"
+
+msgid "Profil actif : "
+msgstr "Active profile: "
+
+msgid "aucun"
+msgstr "none"
+
+msgid "Profils logiciels · "
+msgstr "Software profiles · "
+
+msgid "Profils logiciels"
+msgstr "Software profiles"
+
+msgid "Instantanés de la configuration, réappliqués à la demande ou par règle"
+msgstr "Snapshots of the settings, applied on demand or by rule"
+
+msgid "Sélectionnez d'abord un périphérique."
+msgstr "Select a device first."
+
+msgid "Par défaut"
+msgstr "Default"
+
+msgid "Applications : cs2, valorant, firefox…"
+msgstr "Applications: cs2, valorant, firefox…"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Nom du nouveau profil (ex. FPS 800 DPI)"
+msgstr "New profile name (e.g. FPS 800 DPI)"
+
+msgid "Enregistrer l'état actuel"
+msgstr "Save the current state"
+
+msgid "Saisissez les noms de processus ou classes de fenêtre séparés par des virgules, puis Entrée. ✓ = profil appliqué quand aucune règle ne correspond."
+msgstr "Type process names or window classes separated by commas, then Enter. ✓ = profile applied when no rule matches."
+
+msgid "Console HID · rétro-ingénierie"
+msgstr "HID console · reverse engineering"
+
+msgid "Aucun périphérique"
+msgstr "No device"
+
+msgid "Ce périphérique n'expose pas d'accès brut (pont D-Bus, démo ou hidraw inaccessible)."
+msgstr "This device has no raw access (D-Bus bridge, demo or inaccessible hidraw)."
+
+msgid "Envoyer"
+msgstr "Send"
+
+msgid "Lire Input"
+msgstr "Read Input"
+
+msgid "Octets à lire"
+msgstr "Bytes to read"
+
+msgid "Écoute du trafic OpenMKey"
+msgstr "Monitor OpenMKey traffic"
+
+msgid "Effacer"
+msgstr "Clear"
+
+msgid "Astuce : capturez le trafic du logiciel officiel (machine virtuelle Windows + usbmon/Wireshark sous Linux), rejouez les trames ici, puis décrivez-les dans un pilote openmkey-core. Le premier octet est l'ID de rapport."
+msgstr "Tip: capture the official software's traffic (Windows virtual machine + usbmon/Wireshark on Linux), replay the frames here, then describe them in an openmkey-core driver. The first byte is the report ID."
+
+msgid "Apparence"
+msgstr "Appearance"
+
+msgid "Couleurs et mode clair / sombre de KDE, suivis en direct"
+msgstr "KDE colours and light / dark mode, followed live"
+
+msgid "Palette tonale dynamique générée depuis une couleur source"
+msgstr "Dynamic tonal palette generated from a source colour"
+
+msgid "Accent et mode clair / sombre du bureau (portail XDG, sinon kdeglobals)"
+msgstr "Desktop accent and light / dark mode (XDG portal, otherwise kdeglobals)"
+
+msgid "Animations réduites"
+msgstr "Reduced motion"
+
+msgid "Désactive les transitions et les rebonds"
+msgstr "Turns off transitions and bounces"
+
+msgid "Couleur source"
+msgstr "Source colour"
+
+msgid "Teinte libre"
+msgstr "Custom hue"
+
+msgid "Barre de titre de l'application"
+msgstr "Application title bar"
+
+msgid "Désactivé : barre de titre du bureau. Appliqué à la prochaine ouverture de la fenêtre"
+msgstr "Off: the desktop's title bar. Applied the next time the window opens"
+
+msgid "Pilotes & passerelles"
+msgstr "Drivers & bridges"
+
+msgid "Ordre de détection et écosystème libre"
+msgstr "Detection order and free software ecosystem"
+
+msgid "ratbagd actif"
+msgstr "ratbagd running"
+
+msgid "ratbagd absent"
+msgstr "ratbagd missing"
+
+msgid "OpenRazer actif"
+msgstr "OpenRazer running"
+
+msgid "OpenRazer absent"
+msgstr "OpenRazer missing"
+
+msgid "Préférer libratbag / OpenRazer"
+msgstr "Prefer libratbag / OpenRazer"
+
+msgid "Si le démon gère l'appareil, il est prioritaire sur le pilote natif"
+msgstr "When the daemon handles the device, it takes priority over the native driver"
+
+msgid "Sonder les interfaces inconnues"
+msgstr "Probe unknown interfaces"
+
+msgid "Teste le protocole ATK/Pulsar sur les interfaces HID propriétaires (lecture seule)"
+msgstr "Tries the ATK/Pulsar protocol on vendor HID interfaces (read-only)"
+
+msgid "Mode développeur"
+msgstr "Developer mode"
+
+msgid "Affiche la console HID, qui envoie des trames brutes. À réserver à l'étude de protocoles"
+msgstr "Shows the HID console, which sends raw frames. For protocol work only"
+
+msgid "Périphériques de démonstration"
+msgstr "Demo devices"
+
+msgid "Souris 8K et clavier Hall Effect simulés pour découvrir l'interface"
+msgstr "Simulated 8K mouse and Hall Effect keyboard to explore the interface"
+
+msgid "Accès matériel (udev)"
+msgstr "Hardware access (udev)"
+
+msgid "Règles installées : "
+msgstr "Rules installed: "
+
+msgid " nœud(s) hidraw inaccessible(s) pour votre utilisateur."
+msgstr " hidraw node(s) not accessible to your user."
+
+msgid "Les règles installées viennent d'une ancienne version : réinstallez-les pour retirer les anciens droits."
+msgstr "The installed rules come from an older version: reinstall them to remove the old permissions."
+
+msgid "Accès accordé uniquement à la personne connectée à la session (TAG+=\"uaccess\"). Jamais de MODE=\"0666\"."
+msgstr "Access is granted only to the person logged into the session (TAG+=\"uaccess\"). Never MODE=\"0666\"."
+
+msgid "Autorise la création d'un clavier virtuel pour tester/jouer les macros"
+msgstr "Allows a virtual keyboard to test / play macros"
+
+msgid "Copier"
+msgstr "Copy"
+
+msgid "À propos d'OpenMKey"
+msgstr "About OpenMKey"
+
+msgid "Version "
+msgstr "Version "
+
+msgid "Protocoles : madr (Apache-2.0), python-pulsar-mouse-tool (MIT), libatk-rs (GPL-3.0), OpenRazer, Solaar/libratbag, QMK/VIA/Vial. Police dérivée de Google Sans Flex (OFL), icônes Material Symbols (Apache-2.0)."
+msgstr "Protocols: madr (Apache-2.0), python-pulsar-mouse-tool (MIT), libatk-rs (GPL-3.0), OpenRazer, Solaar/libratbag, QMK/VIA/Vial. Font derived from Google Sans Flex (OFL), Material Symbols icons (Apache-2.0)."
+
+msgid "Application"
+msgstr "Application"
+
+msgid "Mises à jour, démarrage et arrière-plan"
+msgstr "Updates, start-up and background"
+
+msgid " est disponible"
+msgstr " is available"
+
+msgid "Mise à jour installée"
+msgstr "Update installed"
+
+msgid "Installer et redémarrer"
+msgstr "Install and restart"
+
+msgid "Redémarrer maintenant"
+msgstr "Restart now"
+
+msgid "Notes de version"
+msgstr "Release notes"
+
+msgid "Télécharger sur GitHub"
+msgstr "Download from GitHub"
+
+msgid "Page GitHub"
+msgstr "GitHub page"
+
+msgid "Rechercher automatiquement"
+msgstr "Check automatically"
+
+msgid "Au démarrage puis toutes les 12 heures, depuis les releases GitHub"
+msgstr "At start-up, then every 12 hours, from the GitHub releases"
+
+msgid "Installer automatiquement"
+msgstr "Install automatically"
+
+msgid "Télécharge, vérifie (SHA-256) et remplace l'AppImage ; appliqué au prochain lancement"
+msgstr "Downloads, verifies (SHA-256) and replaces the AppImage; used at the next start"
+
+msgid "Applique vos profils dès la connexion"
+msgstr "Applies your profiles right after login"
+
+msgid "Démarrer réduit"
+msgstr "Start minimised"
+
+msgid "Au démarrage de session, reste discret dans la zone de notification"
+msgstr "At login, stays quietly in the system tray"
+
+msgid "Fermer la fenêtre garde OpenMKey dans la barre système (profils automatiques, batterie) jusqu'à l'extinction"
+msgstr "Closing the window keeps OpenMKey in the system tray (automatic profiles, battery) until shutdown"
+
+msgid "Fermer la fenêtre garde OpenMKey actif ; relancez-le pour rouvrir la fenêtre (barre système indisponible)"
+msgstr "Closing the window keeps OpenMKey running; start it again to reopen the window (no system tray)"
+
+msgid "Retirer du menu des applications"
+msgstr "Remove from the application menu"
+
+msgid "Relancer l'assistant"
+msgstr "Run the setup wizard again"

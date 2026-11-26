@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=OpenMKey
+GenericName=Mouse and keyboard configuration
+GenericName[fr]=Configuration souris et clavier
+Comment=Configure gaming mice and keyboards: DPI, polling rate, LOD, buttons, macros
+Comment[fr]=Configurer souris et claviers : DPI, fréquence, LOD, boutons, macros
+Exec=openmkey %U
+Icon=io.github.openmkey.OpenMKey
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=mouse;keyboard;dpi;polling;macro;atk;vxe;vgn;pulsar;logitech;razer;qmk;via;vial;souris;clavier;
+StartupNotify=true
+StartupWMClass=io.github.openmkey.OpenMKey

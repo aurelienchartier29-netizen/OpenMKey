@@ -1,0 +1,198 @@
+import { DeviceItem, Caps, StateUi, InfoUi, ButtonUi, KeyUi, PickerKey, MacroStepUi, NamedItem, LogLine } from "types.slint";
+
+// Single source of truth shared by every page; Rust pushes data here and implements the callbacks.
+export global App {
+    // navigation: 0 device, 1 macros, 2 profiles, 3 console, 4 settings
+    in-out property <int> page: 0;
+    in-out property <[DeviceItem]> devices;
+    in-out property <string> current-id;
+    in-out property <bool> busy: false;
+    in-out property <bool> loaded: false;
+    in-out property <InfoUi> info;
+    in-out property <Caps> caps;
+    in-out property <StateUi> state;
+    in-out property <[ButtonUi]> buttons;
+    in-out property <[string]> button-presets;
+    in-out property <int> reveal-token: 0;
+    in-out property <[string]> onboard-labels;
+
+    // keyboard
+    in-out property <[KeyUi]> keys;
+    in-out property <float> kb-width: 15;
+    in-out property <float> kb-height: 5;
+    in-out property <int> layer: 0;
+    in-out property <int> sel-row: -1;
+    in-out property <int> sel-col: -1;
+    in-out property <string> sel-label;
+    in-out property <[string]> picker-groups;
+    in-out property <int> picker-group: 0;
+    in-out property <[PickerKey]> picker-keys;
+    in-out property <bool> needs-definition: false;
+
+    // macros
+    in-out property <[NamedItem]> macros;
+    in-out property <int> macro-index: 0;
+    in-out property <string> macro-name;
+    in-out property <[MacroStepUi]> macro-steps;
+    in-out property <bool> macro-recording: false;
+    in-out property <bool> macro-playing: false;
+    in-out property <[string]> macro-key-labels;
+    in-out property <[string]> macro-slot-labels;
+    in-out property <int> macro-slot: 0;
+
+    // profiles
+    in-out property <[NamedItem]> profiles;
+    in-out property <bool> auto-switch: true;
+    in-out property <string> focused-app;
+    in-out property <string> watch-backend;
+    in-out property <string> active-sw-profile;
+
+    // console
+    in-out property <[LogLine]> log;
+    in-out property <bool> sniff: false;
+
+    // settings / system
+    in-out property <bool> udev-installed: false;
+    in-out property <int> udev-denied: 0;
+    in-out property <bool> udev-current: true;
+    in-out property <bool> opt-uinput: false;
+    in-out property <bool> opt-demo: false;
+    in-out property <bool> opt-bridges: true;
+    in-out property <bool> opt-aggressive: false;
+    in-out property <bool> ratbag-available: false;
+    in-out property <bool> openrazer-available: false;
+    in-out property <color> seed: #6750A4;
+    in-out property <string> version;
+    in-out property <[NamedItem]> catalogue;
+    in-out property <string> udev-preview;
+
+    // navigation rail: 0 auto (collapses on narrow windows), 1 expanded, 2 collapsed
+    in-out property <int> rail-pref: 0;
+
+    // first-run wizard
+    in-out property <bool> onboarding: false;
+    in-out property <int> onboarding-step: 0;
+    in-out property <string> distro-name;
+    in-out property <string> ratbag-command;
+    in-out property <string> openrazer-command;
+    in-out property <bool> udev-done: false;
+
+    // updates (0 idle, 1 checking, 2 up to date, 3 available, 4 downloading, 5 ready, 6 failed)
+    in-out property <int> update-state: 0;
+    in-out property <string> update-text;
+    in-out property <string> update-version;
+    in-out property <string> update-notes;
+    in-out property <float> update-progress: 0;
+    in-out property <bool> can-self-update: false;
+
+    // application options
+    in-out property <bool> opt-auto-update: true;
+    in-out property <bool> opt-auto-install: false;
+    in-out property <bool> opt-autostart: false;
+    in-out property <bool> opt-start-hidden: true;
+    in-out property <bool> opt-background: false;
+    in-out property <bool> opt-reduced-motion: false;
+    in-out property <bool> menu-integrated: false;
+    in-out property <bool> tray-available: false;
+    in-out property <bool> is-appimage: false;
+    // the AppImage is already integrated by Gear Lever / AppImageLauncher
+    in-out property <bool> menu-managed-elsewhere: false;
+    in-out property <string> menu-manager;
+    in-out property <bool> opt-follow-system: true;
+    // 0 light, 1 dark, 2 AMOLED
+    in-out property <int> theme-mode: 1;
+    // 0 automatic, 1 French, 2 English
+    in-out property <int> language-index: 0;
+    in-out property <bool> opt-custom-titlebar: true;
+    in-out property <bool> opt-developer: false;
+    // programs that change the same settings (comma separated, empty = none)
+    in-out property <string> conflicts;
+
+    // window (custom title bar)
+    in-out property <bool> custom-titlebar: true;
+    in-out property <bool> maximized: false;
+
+    // feedback
+    in-out property <bool> toast-visible: false;
+    in-out property <string> toast;
+    in-out property <bool> toast-error: false;
+    in-out property <int> toast-token: 0;
+    in-out property <bool> toast-undo: false;
+
+    // ---------- callbacks (implemented in Rust)
+    callback select-device(string);
+    callback refresh();
+    callback reload();
+    callback set-dpi(int, int, int);
+    callback set-stage-color(int, color);
+    callback set-stage-count(int);
+    callback set-active-stage(int);
+    callback set-polling(int);
+    callback set-lod(int);
+    callback set-toggle(string, bool);
+    callback set-sensor-mode(int);
+    callback set-debounce(int);
+    callback set-sleep(int);
+    callback set-onboard-profile(int);
+    callback set-button(int, int);
+    callback set-sensor-led(color);
+    callback undo();
+    callback restore-session();
+    callback action(string);
+
+    callback select-key(int, int);
+    callback set-layer(int);
+    callback pick-group(int);
+    callback assign-key(int);
+    callback set-actuation(int);
+    callback load-definition(string);
+
+    callback macro-select(int);
+    callback macro-new();
+    callback macro-delete();
+    callback macro-rename(string);
+    callback macro-add(int, int);
+    callback macro-add-key(int, int);
+    callback macro-remove(int);
+    callback macro-move(int, int);
+    callback macro-value(int, int);
+    callback macro-record-text(string, bool);
+    callback macro-toggle-record();
+    callback macro-play();
+    callback macro-upload(int);
+
+    callback profile-save(string);
+    callback profile-apply(int);
+    callback profile-delete(int);
+    callback profile-apps(int, string);
+    callback profile-fallback(int);
+    callback set-auto-switch(bool);
+
+    callback raw-send(string, int, int);
+    callback set-sniff(bool);
+    callback clear-log();
+
+    callback set-theme-mode(int);
+    callback set-language(int);
+    callback set-seed(color);
+    callback set-option(string, bool);
+    callback install-udev();
+    callback copy-text(string);
+
+    callback onboarding-finish();
+    callback check-updates();
+    callback install-update();
+    callback restart-app();
+    callback open-url(string);
+    callback integrate-menu(bool);
+    callback rerun-onboarding();
+
+    callback window-drag();
+    callback window-resize(int);
+    callback window-minimize();
+    callback window-maximize();
+    callback window-close();
+
+    pure callback hue-color(float) -> color;
+    pure callback format-sleep(int) -> string;
+}

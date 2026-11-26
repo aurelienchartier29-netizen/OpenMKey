@@ -1,0 +1,27 @@
+[package]
+name = "openmkey-core"
+description = "Device abstraction, protocol drivers and Linux integration for OpenMKey"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[features]
+default = ["dbus", "x11"]
+# ratbagd (libratbag) and OpenRazer daemon bridges over D-Bus
+dbus = ["dep:zbus"]
+# Active-window detection on X11 for per-application profiles
+x11 = ["dep:x11rb"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+log.workspace = true
+# Pure-Rust hidraw backend (no libudev / libusb link-time dependency)
+hidapi = { version = "2.6", default-features = false, features = ["linux-native-basic-udev"] }
+libc = "0.2"
+lzma-rs = "0.3"
+zbus = { version = "5", optional = true }
+x11rb = { version = "0.14", optional = true }

@@ -1,0 +1,40 @@
+[package]
+name = "openmkey"
+description = "Configure gaming mice and keyboards on Linux (ATK/VXE/VGN, Pulsar, Logitech, Razer, QMK/VIA/Vial, libratbag)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "openmkey"
+path = "src/main.rs"
+
+[dependencies]
+openmkey-core.workspace = true
+anyhow.workspace = true
+log.workspace = true
+serde_json.workspace = true
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
+slint = { version = "1.19", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "backend-winit-x11",
+    "backend-winit-wayland",
+    "renderer-femtovg",
+    "renderer-femtovg-wgpu",
+    "renderer-software",
+    "software-renderer-systemfonts",
+    "unstable-winit-030",
+    "unstable-wgpu-30",
+] }
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+libc = "0.2"
+
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+sha2 = "0.10"
+ksni = { version = "0.3", default-features = false, features = ["blocking", "async-io"] }
+
+[build-dependencies]
+slint-build = "1.19"

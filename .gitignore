@@ -1,0 +1,6 @@
+/target
+/dist
+*.AppImage
+*.part
+.idea/
+.vscode/

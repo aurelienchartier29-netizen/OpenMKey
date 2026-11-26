@@ -1,0 +1,53 @@
+# Builds the AppImage on every version tag (vX.Y.Z) and attaches it to the GitHub release,
+# together with its .sha256 file (OpenMKey verifies it before updating itself).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          pip install --break-system-packages ziglang cargo-zigbuild
+          sudo apt-get update && sudo apt-get install -y imagemagick librsvg2-bin desktop-file-utils
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tests
+        run: |
+          cargo test --workspace
+          python3 scripts/check-translations.py
+
+      - name: Build AppImage (glibc 2.17)
+        run: ./packaging/build-appimage.sh
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="${GITHUB_REF_NAME}"
+          case "$TAG" in v*) ;; *) TAG="v$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)";; esac
+          cd dist
+          for f in *.AppImage; do sha256sum "$f" > "$f.sha256"; done
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            NOTES=$(awk -v v="## ${TAG#v}" 'index($0,v)==1{f=1;next} /^## /{f=0} f' ../CHANGELOG.md)
+            gh release create "$TAG" --title "OpenMKey ${TAG#v}" --notes "$NOTES"
+          fi
+          # Keep an AppImage already attached by hand (its checksum is what clients verify).
+          if gh release view "$TAG" --json assets -q '.assets[].name' | grep -q 'x86_64.AppImage$'; then
+            echo "AppImage déjà publiée pour $TAG : rien à faire."
+          else
+            gh release upload "$TAG" *.AppImage *.sha256
+          fi

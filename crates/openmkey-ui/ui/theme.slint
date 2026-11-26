@@ -1,0 +1,161 @@
+// Material 3 Expressive design tokens. Colour roles are computed at runtime from a seed
+// colour (dynamic tonal palette, see src/theme.rs) and pushed into this global.
+
+export global Theme {
+    in-out property <bool> dark: true;
+
+    in-out property <color> primary: #D0BCFF;
+    in-out property <color> on-primary: #381E72;
+    in-out property <color> primary-container: #4F378B;
+    in-out property <color> on-primary-container: #EADDFF;
+    in-out property <color> secondary: #CCC2DC;
+    in-out property <color> on-secondary: #332D41;
+    in-out property <color> secondary-container: #4A4458;
+    in-out property <color> on-secondary-container: #E8DEF8;
+    in-out property <color> tertiary: #EFB8C8;
+    in-out property <color> on-tertiary: #492532;
+    in-out property <color> tertiary-container: #633B48;
+    in-out property <color> on-tertiary-container: #FFD8E4;
+    in-out property <color> error: #F2B8B5;
+    in-out property <color> on-error: #601410;
+    in-out property <color> error-container: #8C1D18;
+    in-out property <color> on-error-container: #F9DEDC;
+    in-out property <color> surface: #141218;
+    in-out property <color> surface-bright: #3B383E;
+    in-out property <color> surface-container-lowest: #0F0D13;
+    in-out property <color> surface-container-low: #1D1B20;
+    in-out property <color> surface-container: #211F26;
+    in-out property <color> surface-container-high: #2B2930;
+    in-out property <color> surface-container-highest: #36343B;
+    in-out property <color> on-surface: #E6E0E9;
+    in-out property <color> on-surface-variant: #CAC4D0;
+    in-out property <color> outline: #938F99;
+    in-out property <color> outline-variant: #49454F;
+    in-out property <color> inverse-surface: #E6E0E9;
+    in-out property <color> inverse-on-surface: #322F35;
+    in-out property <color> inverse-primary: #6750A4;
+    in-out property <color> success: #7DDC8A;
+    in-out property <color> warning: #F5C062;
+
+    // Shape scale (Expressive uses larger radii)
+    out property <length> r-xs: 6px;
+    out property <length> r-sm: 10px;
+    out property <length> r-md: 16px;
+    out property <length> r-lg: 20px;
+    out property <length> r-xl: 28px;
+    out property <length> r-xxl: 36px;
+
+    // Fonts
+    out property <string> font: "OpenMKey Sans";
+    out property <string> display-font: "OpenMKey Rounded";
+
+    // Motion (Material 3 Expressive springs). Durations collapse to 0 with reduced motion.
+    in-out property <bool> reduce-motion: false;
+    // Toggled false → true on every page/device change: cards enter one after another.
+    in-out property <bool> revealed: true;
+    out property <duration> fast: root.reduce-motion ? 0ms : 180ms;
+    out property <duration> medium: root.reduce-motion ? 0ms : 380ms;
+    out property <duration> slow: root.reduce-motion ? 0ms : 620ms;
+}
+
+export global Icons {
+    out property <image> mouse: @image-url("../../../assets/icons/mouse.svg");
+    out property <image> keyboard: @image-url("../../../assets/icons/keyboard.svg");
+    out property <image> receiver: @image-url("../../../assets/icons/usb.svg");
+    out property <image> devices: @image-url("../../../assets/icons/devices.svg");
+    out property <image> battery: @image-url("../../../assets/icons/battery_full.svg");
+    out property <image> battery-charging: @image-url("../../../assets/icons/battery_charging_full.svg");
+    out property <image> battery-low: @image-url("../../../assets/icons/battery_1_bar.svg");
+    out property <image> bolt: @image-url("../../../assets/icons/bolt.svg");
+    out property <image> palette: @image-url("../../../assets/icons/palette.svg");
+    out property <image> tune: @image-url("../../../assets/icons/tune.svg");
+    out property <image> speed: @image-url("../../../assets/icons/speed.svg");
+    out property <image> click: @image-url("../../../assets/icons/ads_click.svg");
+    out property <image> swap: @image-url("../../../assets/icons/swap_horiz.svg");
+    out property <image> timer: @image-url("../../../assets/icons/timer.svg");
+    out property <image> bedtime: @image-url("../../../assets/icons/bedtime.svg");
+    out property <image> power: @image-url("../../../assets/icons/power_settings_new.svg");
+    out property <image> light: @image-url("../../../assets/icons/light_mode.svg");
+    out property <image> dark: @image-url("../../../assets/icons/dark_mode.svg");
+    out property <image> settings: @image-url("../../../assets/icons/settings.svg");
+    out property <image> sync: @image-url("../../../assets/icons/sync.svg");
+    out property <image> usb: @image-url("../../../assets/icons/usb.svg");
+    out property <image> bluetooth: @image-url("../../../assets/icons/bluetooth.svg");
+    out property <image> wifi: @image-url("../../../assets/icons/wifi.svg");
+    out property <image> add: @image-url("../../../assets/icons/add.svg");
+    out property <image> remove: @image-url("../../../assets/icons/remove.svg");
+    out property <image> delete: @image-url("../../../assets/icons/delete.svg");
+    out property <image> check: @image-url("../../../assets/icons/check.svg");
+    out property <image> close: @image-url("../../../assets/icons/close.svg");
+    out property <image> edit: @image-url("../../../assets/icons/edit.svg");
+    out property <image> save: @image-url("../../../assets/icons/save.svg");
+    out property <image> folder: @image-url("../../../assets/icons/folder_open.svg");
+    out property <image> refresh: @image-url("../../../assets/icons/refresh.svg");
+    out property <image> terminal: @image-url("../../../assets/icons/terminal.svg");
+    out property <image> science: @image-url("../../../assets/icons/science.svg");
+    out property <image> extension: @image-url("../../../assets/icons/extension.svg");
+    out property <image> layers: @image-url("../../../assets/icons/layers.svg");
+    out property <image> play: @image-url("../../../assets/icons/play_arrow.svg");
+    out property <image> stop: @image-url("../../../assets/icons/stop.svg");
+    out property <image> record: @image-url("../../../assets/icons/fiber_manual_record.svg");
+    out property <image> schedule: @image-url("../../../assets/icons/schedule.svg");
+    out property <image> repeat: @image-url("../../../assets/icons/repeat.svg");
+    out property <image> straighten: @image-url("../../../assets/icons/straighten.svg");
+    out property <image> waves: @image-url("../../../assets/icons/waves.svg");
+    out property <image> architecture: @image-url("../../../assets/icons/architecture.svg");
+    out property <image> rocket: @image-url("../../../assets/icons/rocket_launch.svg");
+    out property <image> memory: @image-url("../../../assets/icons/memory.svg");
+    out property <image> apps: @image-url("../../../assets/icons/apps.svg");
+    out property <image> info: @image-url("../../../assets/icons/info.svg");
+    out property <image> warning: @image-url("../../../assets/icons/warning.svg");
+    out property <image> error: @image-url("../../../assets/icons/error.svg");
+    out property <image> contrast: @image-url("../../../assets/icons/contrast.svg");
+    out property <image> colorize: @image-url("../../../assets/icons/colorize.svg");
+    out property <image> sparkle: @image-url("../../../assets/icons/auto_awesome.svg");
+    out property <image> link: @image-url("../../../assets/icons/link.svg");
+    out property <image> cable: @image-url("../../../assets/icons/cable.svg");
+    out property <image> adjust: @image-url("../../../assets/icons/adjust.svg");
+    out property <image> bulb: @image-url("../../../assets/icons/lightbulb.svg");
+    out property <image> touch: @image-url("../../../assets/icons/touch_app.svg");
+    out property <image> eco: @image-url("../../../assets/icons/energy_savings_leaf.svg");
+    out property <image> drag: @image-url("../../../assets/icons/drag_indicator.svg");
+    out property <image> up: @image-url("../../../assets/icons/arrow_upward.svg");
+    out property <image> down: @image-url("../../../assets/icons/arrow_downward.svg");
+    out property <image> shield: @image-url("../../../assets/icons/shield.svg");
+    out property <image> copy: @image-url("../../../assets/icons/content_copy.svg");
+    out property <image> download: @image-url("../../../assets/icons/download.svg");
+    out property <image> upload: @image-url("../../../assets/icons/upload.svg");
+    out property <image> reset: @image-url("../../../assets/icons/restart_alt.svg");
+    out property <image> bug: @image-url("../../../assets/icons/bug_report.svg");
+    out property <image> sensors: @image-url("../../../assets/icons/sensors.svg");
+    out property <image> radar: @image-url("../../../assets/icons/radar.svg");
+    out property <image> motion: @image-url("../../../assets/icons/motion_mode.svg");
+    out property <image> gamepad: @image-url("../../../assets/icons/sports_esports.svg");
+    out property <image> animation: @image-url("../../../assets/icons/animation.svg");
+    out property <image> brightness: @image-url("../../../assets/icons/brightness_6.svg");
+    out property <image> chevron: @image-url("../../../assets/icons/chevron_right.svg");
+    out property <image> expand: @image-url("../../../assets/icons/expand_more.svg");
+    out property <image> help: @image-url("../../../assets/icons/help.svg");
+    out property <image> command: @image-url("../../../assets/icons/keyboard_command_key.svg");
+    out property <image> data: @image-url("../../../assets/icons/data_object.svg");
+    out property <image> graphic-eq: @image-url("../../../assets/icons/graphic_eq.svg");
+    out property <image> flash: @image-url("../../../assets/icons/flash_on.svg");
+    out property <image> joystick: @image-url("../../../assets/icons/smart_button.svg");
+    out property <image> menu: @image-url("../../../assets/icons/menu.svg");
+    out property <image> menu-open: @image-url("../../../assets/icons/menu_open.svg");
+    out property <image> update: @image-url("../../../assets/icons/update.svg");
+    out property <image> cloud-download: @image-url("../../../assets/icons/cloud_download.svg");
+    out property <image> celebration: @image-url("../../../assets/icons/celebration.svg");
+    out property <image> install-desktop: @image-url("../../../assets/icons/install_desktop.svg");
+    out property <image> minimize: @image-url("../../../assets/icons/minimize.svg");
+    out property <image> slow-motion: @image-url("../../../assets/icons/slow_motion.svg");
+    out property <image> forward: @image-url("../../../assets/icons/arrow_forward.svg");
+    out property <image> back: @image-url("../../../assets/icons/arrow_back.svg");
+    out property <image> wave: @image-url("../../../assets/icons/waving_hand.svg");
+    out property <image> check-circle: @image-url("../../../assets/icons/check_circle.svg");
+    out property <image> login: @image-url("../../../assets/icons/login.svg");
+    out property <image> open-new: @image-url("../../../assets/icons/open_in_new.svg");
+    out property <image> tray: @image-url("../../../assets/icons/tray.svg");
+    out property <image> undo: @image-url("../../../assets/icons/undo.svg");
+    out property <image> window: @image-url("../../../assets/icons/web_asset.svg");
+}

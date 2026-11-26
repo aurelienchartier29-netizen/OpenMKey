@@ -1,0 +1,245 @@
+import { Theme, Icons } from "theme.slint";
+import { App } from "state.slint";
+import { Card, M3Button, IconButton, SliderRow, ButtonGroup, Chip, SettingRow, Caption, Title, Body, Notice, Icon, TextField } from "widgets.slint";
+import { PollingCard, ClickCard, MaintenanceCard } from "mouse.slint";
+
+component KeyboardView inherits Rectangle {
+    property <length> unit: Math.min(58px, (root.width - 8px) / Math.max(App.kb-width, 1));
+    min-height: App.kb-height * root.unit + 12px;
+    board := Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: 6px;
+        width: App.kb-width * root.unit + 12px;
+        height: App.kb-height * root.unit + 12px;
+        border-radius: 22px;
+        background: Theme.surface-container-lowest;
+        for k in App.keys: Rectangle {
+            property <bool> sel: k.row == App.sel-row && k.col == App.sel-col;
+            x: 6px + k.x * root.unit + 2px;
+            y: 6px + k.y * root.unit + 2px;
+            width: k.w * root.unit - 4px;
+            height: k.h * root.unit - 4px;
+            border-radius: self.sel ? 16px : 10px;
+            animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+            transform-scale: kta.pressed ? 0.88 : self.sel ? 1.06 : 1;
+            animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+            background: self.sel ? Theme.primary : k.kind == 1 ? Theme.secondary-container : k.kind == 2 ? Theme.tertiary-container : k.kind == 3 ? Theme.surface-container : Theme.surface-container-highest;
+            animate background { duration: 160ms; }
+            Rectangle {
+                x: 3px;
+                y: 2px;
+                width: parent.width - 6px;
+                height: parent.height - 7px;
+                border-radius: Math.max(parent.border-radius - 3px, 4px);
+                background: kta.has-hover ? Theme.on-surface.with-alpha(0.10) : Theme.on-surface.with-alpha(0.04);
+            }
+            Text {
+                x: 3px;
+                y: 3px;
+                width: parent.width - 6px;
+                height: parent.height - 9px;
+                text: k.label;
+                color: parent.sel ? Theme.on-primary : k.kind == 1 ? Theme.on-secondary-container : k.kind == 2 ? Theme.on-tertiary-container : k.kind == 3 ? Theme.outline : Theme.on-surface;
+                font-family: Theme.font;
+                font-size: k.small || root.unit < 44px ? 10px : 12px;
+                font-weight: 600;
+                wrap: word-wrap;
+                overflow: elide;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            kta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { App.select-key(k.row, k.col); }
+            }
+        }
+    }
+}
+
+component KeyPicker inherits VerticalLayout {
+    spacing: 12px;
+    property <length> cell-w: 84px;
+    property <length> cell-h: 44px;
+    HorizontalLayout {
+        spacing: 12px;
+        Text {
+            text: App.sel-row >= 0 ? @tr("Touche [") + App.sel-row + "," + App.sel-col + "] · " + App.sel-label : @tr("Sélectionnez une touche à remapper");
+            color: Theme.on-surface;
+            font-family: Theme.display-font;
+            font-size: 17px;
+            font-weight: 700;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+    }
+    FlexboxLayout {
+        spacing: 8px;
+        for g[i] in App.picker-groups: Chip {
+            text: g;
+            selected: i == App.picker-group;
+            clicked => { App.pick-group(i); }
+        }
+    }
+    grid := Rectangle {
+        property <int> cols: Math.max(1, Math.floor(self.width / root.cell-w));
+        min-height: Math.ceil(App.picker-keys.length / self.cols) * root.cell-h;
+        opacity: App.sel-row >= 0 ? 1 : 0.45;
+        for pk[i] in App.picker-keys: Rectangle {
+            x: Math.mod(i, grid.cols) * root.cell-w;
+            y: Math.floor(i / grid.cols) * root.cell-h;
+            width: root.cell-w - 6px;
+            height: root.cell-h - 6px;
+            border-radius: pta.pressed ? 8px : 14px;
+            animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+            transform-scale: pta.pressed ? 0.9 : 1;
+            animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+            background: pta.has-hover ? Theme.secondary-container : Theme.surface-container-high;
+            Text {
+                width: parent.width - 8px;
+                text: pk.label;
+                color: Theme.on-surface;
+                font-family: Theme.font;
+                font-size: 12px;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            pta := TouchArea {
+                enabled: App.sel-row >= 0;
+                mouse-cursor: pointer;
+                clicked => { App.assign-key(pk.code); }
+            }
+        }
+    }
+}
+
+component HallCard inherits Card {
+    title: @tr("Hall Effect");
+    icon: Icons.flash;
+    subtitle: @tr("Point d'actionnement et Rapid Trigger (claviers magnétiques)");
+    if App.caps.actuation: SliderRow {
+        label: @tr("Point d'actionnement");
+        minimum: App.caps.act-min;
+        maximum: App.caps.act-max;
+        step: 5;
+        value: App.state.actuation;
+        display: (App.state.actuation / 100) + @tr(" mm");
+        track: 40px;
+        has-icon: true;
+        icon: Icons.down;
+        changed(v) => { App.set-actuation(v); }
+    }
+    if App.caps.rapid-trigger: SettingRow {
+        title: "Rapid Trigger";
+        subtitle: @tr("Réarmement dès que la touche remonte, quelle que soit sa position");
+        icon: Icons.bolt;
+        checked: App.state.rapid-trigger;
+        toggled(v) => { App.set-toggle("rapid-trigger", v); }
+    }
+}
+
+component MacroInfoCard inherits Card {
+    title: @tr("Macros embarquées");
+    icon: Icons.command;
+    subtitle: App.caps.macro-slots + @tr(" emplacements dans le firmware");
+    Body {
+        text: @tr("Composez vos macros (touches, délais, boucles) dans l'éditeur, puis envoyez-les vers un emplacement M0…M") + (App.caps.macro-slots - 1) + @tr(". Assignez ensuite la touche « M n » dans la disposition.");
+    }
+    M3Button {
+        text: @tr("Ouvrir l'éditeur de macros");
+        variant: 1;
+        has-icon: true;
+        icon: Icons.command;
+        clicked => { App.page = 1; }
+    }
+}
+
+export component KeyboardPage inherits VerticalLayout {
+    in property <bool> wide: true;
+    spacing: 16px;
+    if App.caps.keyboard && !App.needs-definition: Card {
+        order: 0;
+        title: @tr("Disposition & couches");
+        icon: Icons.layers;
+        subtitle: App.caps.layers + @tr(" couches · cliquez une touche puis choisissez son nouveau code");
+        ButtonGroup {
+            items: root.layer-labels;
+            selected: App.layer;
+            picked(i) => { App.set-layer(i); }
+        }
+        KeyboardView { }
+        KeyPicker { }
+    }
+    if App.needs-definition: Card {
+        order: 0;
+        title: @tr("Définition VIA requise");
+        icon: Icons.data;
+        subtitle: @tr("Ce clavier VIA n'embarque pas sa disposition (contrairement à Vial).");
+        Notice {
+            text: @tr("Téléchargez le fichier JSON VIA de votre clavier (site du fabricant, ex. Keychron, ou dépôt the-via/keyboards) puis indiquez son chemin.");
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            path := TextField {
+                placeholder: @tr("/home/vous/Téléchargements/keychron_q1.json");
+                horizontal-stretch: 1;
+                accepted(t) => { App.load-definition(t); }
+            }
+            M3Button {
+                text: @tr("Charger");
+                has-icon: true;
+                icon: Icons.folder;
+                clicked => { App.load-definition(path.text); }
+            }
+        }
+    }
+    if root.wide: HorizontalLayout {
+        spacing: 16px;
+        VerticalLayout {
+            spacing: 16px;
+            horizontal-stretch: 1;
+            preferred-width: 10px;
+            min-width: 300px;
+            alignment: start;
+            if App.caps.actuation || App.caps.rapid-trigger: HallCard {
+                order: 1;
+            }
+            if App.caps.has-debounce: ClickCard {
+                order: 5;
+            }
+        }
+        VerticalLayout {
+            spacing: 16px;
+            horizontal-stretch: 1;
+            preferred-width: 10px;
+            min-width: 300px;
+            alignment: start;
+            if App.caps.polling.length > 0: PollingCard {
+                order: 3;
+            }
+            if App.caps.macros: MacroInfoCard {
+                order: 4;
+            }
+        }
+    }
+    if !root.wide: VerticalLayout {
+        spacing: 16px;
+        if App.caps.actuation || App.caps.rapid-trigger: HallCard {
+            order: 1;
+        }
+        if App.caps.polling.length > 0: PollingCard {
+            order: 3;
+        }
+        if App.caps.macros: MacroInfoCard {
+            order: 4;
+        }
+        if App.caps.has-debounce: ClickCard {
+            order: 5;
+        }
+    }
+    MaintenanceCard {
+        order: 6;
+    }
+    property <[string]> layer-labels: App.caps.layers <= 1 ? [@tr("Couche 0")] : App.caps.layers == 2 ? [@tr("Couche 0"), "1"] : App.caps.layers == 3 ? [@tr("Couche 0"), "1", "2"] : App.caps.layers == 4 ? [@tr("Couche 0"), "1", "2", "3"] : App.caps.layers == 5 ? [@tr("Couche 0"), "1", "2", "3", "4"] : App.caps.layers == 6 ? [@tr("Couche 0"), "1", "2", "3", "4", "5"] : [@tr("Couche 0"), "1", "2", "3", "4", "5", "6", "7"];
+}

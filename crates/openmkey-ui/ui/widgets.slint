@@ -1,0 +1,1374 @@
+// Material 3 Expressive building blocks.
+// Motion: springs (slight overshoot) for shape/size, emphasized-decelerate for position/opacity.
+import { Theme, Icons } from "theme.slint";
+
+export global Shapes {
+    out property <image> cookie9: @image-url("../../../assets/shapes/cookie9.svg");
+    out property <image> cookie12: @image-url("../../../assets/shapes/cookie12.svg");
+    out property <image> sunny: @image-url("../../../assets/shapes/sunny.svg");
+    out property <image> flower: @image-url("../../../assets/shapes/flower.svg");
+    out property <image> clover: @image-url("../../../assets/shapes/clover.svg");
+}
+
+export component Icon inherits Rectangle {
+    in property <image> source;
+    in property <color> tint: Theme.on-surface;
+    in property <length> size: 24px;
+    min-width: root.size;
+    max-width: root.size;
+    min-height: root.size;
+    preferred-width: root.size;
+    preferred-height: root.size;
+    Image {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        source: root.source;
+        width: root.size;
+        height: root.size;
+        colorize: root.tint;
+        image-fit: contain;
+    }
+}
+
+export component StateLayer inherits Rectangle {
+    in property <bool> hover;
+    in property <bool> down;
+    in property <color> tint: Theme.on-surface;
+    background: down ? tint.with-alpha(0.12) : hover ? tint.with-alpha(0.08) : tint.with-alpha(0);
+    animate background { duration: 120ms; }
+}
+
+export component Headline inherits Text {
+    font-family: Theme.display-font;
+    font-weight: 800;
+    font-size: 34px;
+    color: Theme.on-surface;
+}
+
+export component Title inherits Text {
+    font-family: Theme.display-font;
+    font-weight: 700;
+    font-size: 20px;
+    color: Theme.on-surface;
+}
+
+export component Body inherits Text {
+    font-family: Theme.font;
+    font-size: 14px;
+    color: Theme.on-surface-variant;
+    wrap: word-wrap;
+}
+
+export component Caption inherits Text {
+    font-family: Theme.font;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: Theme.on-surface-variant;
+}
+
+// Material 3 Expressive loading indicator: a rounded shape that continuously morphs between
+// polygons while it turns. It only animates while `running` is true (no redraws otherwise).
+export component LoadingIndicator inherits Rectangle {
+    in property <length> size: 48px;
+    in property <color> tint: Theme.primary;
+    in property <bool> contained: false;
+    in property <bool> running: true;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.contained ? Theme.primary-container : Theme.primary-container.with-alpha(0);
+    // animation-tick() is only evaluated while running, so a hidden indicator costs nothing.
+    property <duration> t: root.running && !Theme.reduce-motion ? animation-tick() : 0ms;
+    property <float> phase: root.t / 900ms;
+    property <int> seg: Math.mod(Math.floor(root.phase), 4);
+    property <float> lin: root.phase - Math.floor(root.phase);
+    property <float> f: root.lin * root.lin * (3 - 2 * root.lin);
+    property <angle> spin: (root.t / 4ms) * 1deg;
+    property <float> n1: root.seg == 0 ? 9 : root.seg == 1 ? 4 : root.seg == 2 ? 6 : 12;
+    property <float> a1: root.seg == 0 ? 0.10 : root.seg == 1 ? 0.20 : root.seg == 2 ? 0.14 : 0.07;
+    property <float> n2: root.seg == 0 ? 4 : root.seg == 1 ? 6 : root.seg == 2 ? 12 : 9;
+    property <float> a2: root.seg == 0 ? 0.20 : root.seg == 1 ? 0.14 : root.seg == 2 ? 0.07 : 0.10;
+    property <float> k: 0.84 + 0.06 * Math.sin(root.phase * 180deg);
+    pure function rad(th: angle) -> float {
+        return (1 - root.f) * (1 + root.a1 * Math.cos(root.n1 * th)) + root.f * (1 + root.a2 * Math.cos(root.n2 * th));
+    }
+    Path {
+        width: root.size * 0.78;
+        height: root.size * 0.78;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        fill: root.tint;
+        stroke-width: 0px;
+        MoveTo { x: 50 + 46 * root.k * root.rad(0.0deg) * Math.cos(0.0deg + root.spin); y: 50 + 46 * root.k * root.rad(0.0deg) * Math.sin(0.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(9.0deg) * Math.cos(9.0deg + root.spin); y: 50 + 46 * root.k * root.rad(9.0deg) * Math.sin(9.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(18.0deg) * Math.cos(18.0deg + root.spin); y: 50 + 46 * root.k * root.rad(18.0deg) * Math.sin(18.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(27.0deg) * Math.cos(27.0deg + root.spin); y: 50 + 46 * root.k * root.rad(27.0deg) * Math.sin(27.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(36.0deg) * Math.cos(36.0deg + root.spin); y: 50 + 46 * root.k * root.rad(36.0deg) * Math.sin(36.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(45.0deg) * Math.cos(45.0deg + root.spin); y: 50 + 46 * root.k * root.rad(45.0deg) * Math.sin(45.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(54.0deg) * Math.cos(54.0deg + root.spin); y: 50 + 46 * root.k * root.rad(54.0deg) * Math.sin(54.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(63.0deg) * Math.cos(63.0deg + root.spin); y: 50 + 46 * root.k * root.rad(63.0deg) * Math.sin(63.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(72.0deg) * Math.cos(72.0deg + root.spin); y: 50 + 46 * root.k * root.rad(72.0deg) * Math.sin(72.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(81.0deg) * Math.cos(81.0deg + root.spin); y: 50 + 46 * root.k * root.rad(81.0deg) * Math.sin(81.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(90.0deg) * Math.cos(90.0deg + root.spin); y: 50 + 46 * root.k * root.rad(90.0deg) * Math.sin(90.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(99.0deg) * Math.cos(99.0deg + root.spin); y: 50 + 46 * root.k * root.rad(99.0deg) * Math.sin(99.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(108.0deg) * Math.cos(108.0deg + root.spin); y: 50 + 46 * root.k * root.rad(108.0deg) * Math.sin(108.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(117.0deg) * Math.cos(117.0deg + root.spin); y: 50 + 46 * root.k * root.rad(117.0deg) * Math.sin(117.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(126.0deg) * Math.cos(126.0deg + root.spin); y: 50 + 46 * root.k * root.rad(126.0deg) * Math.sin(126.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(135.0deg) * Math.cos(135.0deg + root.spin); y: 50 + 46 * root.k * root.rad(135.0deg) * Math.sin(135.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(144.0deg) * Math.cos(144.0deg + root.spin); y: 50 + 46 * root.k * root.rad(144.0deg) * Math.sin(144.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(153.0deg) * Math.cos(153.0deg + root.spin); y: 50 + 46 * root.k * root.rad(153.0deg) * Math.sin(153.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(162.0deg) * Math.cos(162.0deg + root.spin); y: 50 + 46 * root.k * root.rad(162.0deg) * Math.sin(162.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(171.0deg) * Math.cos(171.0deg + root.spin); y: 50 + 46 * root.k * root.rad(171.0deg) * Math.sin(171.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(180.0deg) * Math.cos(180.0deg + root.spin); y: 50 + 46 * root.k * root.rad(180.0deg) * Math.sin(180.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(189.0deg) * Math.cos(189.0deg + root.spin); y: 50 + 46 * root.k * root.rad(189.0deg) * Math.sin(189.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(198.0deg) * Math.cos(198.0deg + root.spin); y: 50 + 46 * root.k * root.rad(198.0deg) * Math.sin(198.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(207.0deg) * Math.cos(207.0deg + root.spin); y: 50 + 46 * root.k * root.rad(207.0deg) * Math.sin(207.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(216.0deg) * Math.cos(216.0deg + root.spin); y: 50 + 46 * root.k * root.rad(216.0deg) * Math.sin(216.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(225.0deg) * Math.cos(225.0deg + root.spin); y: 50 + 46 * root.k * root.rad(225.0deg) * Math.sin(225.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(234.0deg) * Math.cos(234.0deg + root.spin); y: 50 + 46 * root.k * root.rad(234.0deg) * Math.sin(234.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(243.0deg) * Math.cos(243.0deg + root.spin); y: 50 + 46 * root.k * root.rad(243.0deg) * Math.sin(243.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(252.0deg) * Math.cos(252.0deg + root.spin); y: 50 + 46 * root.k * root.rad(252.0deg) * Math.sin(252.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(261.0deg) * Math.cos(261.0deg + root.spin); y: 50 + 46 * root.k * root.rad(261.0deg) * Math.sin(261.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(270.0deg) * Math.cos(270.0deg + root.spin); y: 50 + 46 * root.k * root.rad(270.0deg) * Math.sin(270.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(279.0deg) * Math.cos(279.0deg + root.spin); y: 50 + 46 * root.k * root.rad(279.0deg) * Math.sin(279.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(288.0deg) * Math.cos(288.0deg + root.spin); y: 50 + 46 * root.k * root.rad(288.0deg) * Math.sin(288.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(297.0deg) * Math.cos(297.0deg + root.spin); y: 50 + 46 * root.k * root.rad(297.0deg) * Math.sin(297.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(306.0deg) * Math.cos(306.0deg + root.spin); y: 50 + 46 * root.k * root.rad(306.0deg) * Math.sin(306.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(315.0deg) * Math.cos(315.0deg + root.spin); y: 50 + 46 * root.k * root.rad(315.0deg) * Math.sin(315.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(324.0deg) * Math.cos(324.0deg + root.spin); y: 50 + 46 * root.k * root.rad(324.0deg) * Math.sin(324.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(333.0deg) * Math.cos(333.0deg + root.spin); y: 50 + 46 * root.k * root.rad(333.0deg) * Math.sin(333.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(342.0deg) * Math.cos(342.0deg + root.spin); y: 50 + 46 * root.k * root.rad(342.0deg) * Math.sin(342.0deg + root.spin); }
+        LineTo { x: 50 + 46 * root.k * root.rad(351.0deg) * Math.cos(351.0deg + root.spin); y: 50 + 46 * root.k * root.rad(351.0deg) * Math.sin(351.0deg + root.spin); }
+        Close { }
+    }
+}
+
+// Button: 0 filled, 1 tonal, 2 outlined, 3 text, 4 error-tonal
+export component M3Button inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <int> variant: 0;
+    in property <bool> enabled: true;
+    in property <bool> large: false;
+    callback clicked();
+    property <color> bg: variant == 0 ? Theme.primary : variant == 1 ? Theme.secondary-container : variant == 4 ? Theme.error-container : Theme.primary.with-alpha(0);
+    property <color> fg: variant == 0 ? Theme.on-primary : variant == 1 ? Theme.on-secondary-container : variant == 4 ? Theme.on-error-container : Theme.primary;
+    min-height: root.large ? 56px : 40px;
+    max-height: root.large ? 56px : 40px;
+    horizontal-stretch: 0;
+    border-radius: ta.pressed ? (root.large ? 16px : 10px) : self.height / 2;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+    transform-scale: ta.pressed ? 0.95 : 1;
+    animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+    background: root.enabled ? root.bg : Theme.on-surface.with-alpha(0.10);
+    animate background { duration: Theme.fast; }
+    border-width: root.variant == 2 ? 1px : 0px;
+    border-color: Theme.outline-variant;
+    StateLayer {
+        border-radius: parent.border-radius;
+        hover: ta.has-hover;
+        down: ta.pressed;
+        tint: root.fg;
+    }
+    HorizontalLayout {
+        padding-left: root.has-icon ? (root.large ? 20px : 16px) : (root.large ? 28px : 22px);
+        padding-right: root.large ? 28px : 22px;
+        spacing: 8px;
+        alignment: center;
+        if root.has-icon: Icon {
+            source: root.icon;
+            size: root.large ? 22px : 18px;
+            tint: root.enabled ? root.fg : Theme.on-surface.with-alpha(0.38);
+        }
+        Text {
+            text: root.text;
+            color: root.enabled ? root.fg : Theme.on-surface.with-alpha(0.38);
+            font-family: Theme.font;
+            font-size: root.large ? 16px : 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Icon button: 0 standard, 1 tonal, 2 filled, 3 outlined
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <int> variant: 0;
+    in property <bool> enabled: true;
+    in property <length> size: 40px;
+    in property <color> custom-tint: #00000000;
+    callback clicked();
+    width: root.size;
+    height: root.size;
+    border-radius: ta.pressed ? root.size * 0.28 : root.size / 2;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+    transform-scale: ta.pressed ? 0.9 : 1;
+    animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+    background: root.variant == 2 ? Theme.primary : root.variant == 1 ? Theme.secondary-container : Theme.primary.with-alpha(0);
+    border-width: root.variant == 3 ? 1px : 0px;
+    border-color: Theme.outline-variant;
+    property <color> fg: root.custom-tint.alpha > 0 ? root.custom-tint : root.variant == 2 ? Theme.on-primary : root.variant == 1 ? Theme.on-secondary-container : Theme.on-surface-variant;
+    StateLayer {
+        border-radius: parent.border-radius;
+        hover: ta.has-hover;
+        down: ta.pressed;
+        tint: root.fg;
+    }
+    Icon {
+        source: root.icon;
+        size: root.size * 0.55;
+        tint: root.enabled ? root.fg : Theme.on-surface.with-alpha(0.3);
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component M3Switch inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    width: 52px;
+    height: 32px;
+    border-radius: 16px;
+    background: root.checked ? Theme.primary : Theme.surface-container-highest;
+    border-width: root.checked ? 0px : 2px;
+    border-color: Theme.outline;
+    opacity: root.enabled ? 1 : 0.4;
+    animate background { duration: Theme.fast; }
+    // hover halo
+    Rectangle {
+        x: thumb.x + thumb.width / 2 - 20px;
+        y: (root.height - 40px) / 2;
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        background: (root.checked ? Theme.primary : Theme.on-surface).with-alpha(ta.pressed ? 0.16 : ta.has-hover ? 0.08 : 0);
+        animate background { duration: 120ms; }
+    }
+    thumb := Rectangle {
+        property <length> size: ta.pressed ? 28px : root.checked ? 24px : 16px;
+        width: self.size;
+        height: self.size;
+        border-radius: self.size / 2;
+        x: root.checked ? root.width - self.size - 4px : (root.height - self.size) / 2;
+        y: (root.height - self.size) / 2;
+        background: root.checked ? Theme.on-primary : Theme.outline;
+        animate x, width, height { duration: Theme.medium; easing: cubic-bezier(0.2, 1.45, 0.4, 1); }
+        Icon {
+            source: Icons.check;
+            size: 16px;
+            tint: Theme.on-primary-container;
+            opacity: root.checked ? 1 : 0;
+            transform-scale: root.checked ? 1 : 0.3;
+            transform-rotation: root.checked ? 0deg : -90deg;
+            animate opacity, transform-scale, transform-rotation { duration: Theme.medium; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+        }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.toggled(!root.checked); }
+    }
+}
+
+// Expressive slider: thick track with an inset icon, tight inner corners around a bar handle,
+// spring-animated handle, popping value bubble and stop indicators.
+export component M3Slider inherits Rectangle {
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in property <float> value: 0;
+    in property <string> unit;
+    in property <bool> enabled: true;
+    in property <color> accent: Theme.primary;
+    in property <int> stops: 0;
+    in property <bool> sqrt-scale: false;
+    in property <length> track: 24px;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    callback changed(float);
+    callback moved(float);
+    property <bool> dragging: false;
+    property <float> drag-value: 0;
+    out property <float> shown: root.dragging ? root.drag-value : root.value;
+    out property <bool> dragging-out: root.dragging;
+    property <length> handle-h: root.track + 20px;
+    min-height: root.handle-h;
+    max-height: root.handle-h;
+    horizontal-stretch: 1;
+    opacity: root.enabled ? 1 : 0.4;
+    property <float> span: Math.max(root.maximum - root.minimum, 0.0001);
+    property <float> lin: Math.clamp((root.shown - root.minimum) / root.span, 0, 1);
+    property <float> ratio: root.sqrt-scale ? Math.sqrt(root.lin) : root.lin;
+    property <length> usable: root.width - 4px;
+    property <length> hx: root.ratio * root.usable;
+    animate hx { duration: root.dragging ? 0ms : Theme.medium; easing: cubic-bezier(0.2, 1.3, 0.4, 1); }
+    property <length> gap: 6px;
+    property <length> ty: (root.height - root.track) / 2;
+    property <length> outer: Math.min(root.track / 2, 16px);
+    function set-from(px: length) {
+        let p = Math.clamp(px / root.usable, 0, 1);
+        let r = root.sqrt-scale ? p * p : p;
+        let raw = root.minimum + r * root.span;
+        let snapped = Math.round((raw - root.minimum) / root.step) * root.step + root.minimum;
+        root.drag-value = Math.clamp(snapped, root.minimum, root.maximum);
+        root.moved(root.drag-value);
+    }
+    // inactive track
+    inactive := Rectangle {
+        x: Math.min(root.hx + 4px + root.gap, root.width);
+        y: root.ty;
+        width: Math.max(0px, root.width - self.x);
+        height: root.track;
+        border-top-left-radius: 4px;
+        border-bottom-left-radius: 4px;
+        border-top-right-radius: root.outer;
+        border-bottom-right-radius: root.outer;
+        background: Theme.secondary-container;
+        Rectangle {
+            x: parent.width - Math.min(root.track / 2, 12px) - 2px;
+            width: 4px;
+            height: 4px;
+            border-radius: 2px;
+            background: root.accent;
+            visible: parent.width > 16px;
+        }
+    }
+    // active track
+    active := Rectangle {
+        x: 0;
+        y: root.ty;
+        width: Math.max(0px, root.hx - root.gap);
+        height: root.track;
+        border-top-left-radius: root.outer;
+        border-bottom-left-radius: root.outer;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        background: root.accent;
+    }
+    // inset icon: inside the active track when it is wide enough, otherwise at the start of the inactive one
+    if root.has-icon && root.track >= 24px: Icon {
+        property <bool> inside: active.width > root.track + 10px;
+        x: self.inside ? root.track * 0.25 : inactive.x + root.track * 0.25;
+        y: root.ty + (root.track - self.size) / 2;
+        width: self.size;
+        height: self.size;
+        size: root.track * 0.55;
+        source: root.icon;
+        tint: self.inside ? Theme.on-primary : Theme.on-secondary-container;
+        animate x { duration: Theme.fast; }
+    }
+    // discrete stops
+    if root.stops > 1 && root.stops <= 40: Rectangle {
+        for i in root.stops: Rectangle {
+            property <float> f: i / (root.stops - 1);
+            property <length> px: (root.sqrt-scale ? Math.sqrt(self.f) : self.f) * root.usable;
+            x: self.px;
+            y: (root.height - 4px) / 2;
+            width: 4px;
+            height: 4px;
+            border-radius: 2px;
+            background: self.px < root.hx - root.gap ? Theme.on-primary.with-alpha(0.75) : root.accent.with-alpha(0.75);
+            visible: Math.abs(self.px - root.hx) > root.gap + 3px && self.px > root.outer && self.px < root.usable - root.outer;
+        }
+    }
+    // handle
+    Rectangle {
+        width: ta.pressed ? 2px : ta.has-hover ? 6px : 4px;
+        x: root.hx + (4px - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        height: ta.pressed ? root.handle-h : root.handle-h - 4px;
+        border-radius: 3px;
+        background: root.accent;
+        animate width, height { duration: Theme.fast; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+    }
+    // value bubble
+    bubble-box := Rectangle {
+        property <bool> on: ta.pressed;
+        x: Math.clamp(root.hx + 2px - self.width / 2, -8px, root.width - self.width + 8px);
+        y: self.on ? -42px : -18px;
+        width: Math.max(52px, bubble.preferred-width + 26px);
+        height: 38px;
+        border-radius: 19px;
+        background: Theme.inverse-surface;
+        opacity: self.on ? 1 : 0;
+        transform-scale: self.on ? 1 : 0.4;
+        transform-origin: { x: self.width / 2, y: self.height };
+        animate y, transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+        animate opacity { duration: Theme.fast; }
+        bubble := Text {
+            text: Math.round(root.shown * 100) / 100 + root.unit;
+            color: Theme.inverse-on-surface;
+            font-family: Theme.display-font;
+            font-size: 15px;
+            font-weight: 800;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down) {
+                root.dragging = true;
+                root.set-from(self.mouse-x);
+            } else if (ev.kind == PointerEventKind.up && root.dragging) {
+                root.changed(root.drag-value);
+                root.dragging = false;
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.set-from(self.mouse-x);
+            }
+        }
+    }
+}
+
+export component ProgressBar inherits Rectangle {
+    in property <float> progress: 0;
+    in property <bool> indeterminate: false;
+    height: 10px;
+    property <length> th: 8px;
+    property <float> p: root.indeterminate ? Math.mod(animation-tick() / 1400ms, 1) : Math.clamp(root.progress, 0, 1);
+    Rectangle {
+        x: root.indeterminate ? root.width * root.p - 60px : 0;
+        y: (root.height - root.th) / 2;
+        width: root.indeterminate ? 120px : Math.max(root.th, (root.width - 8px) * root.p);
+        height: root.th;
+        border-radius: root.th / 2;
+        background: Theme.primary;
+        animate width { duration: root.indeterminate ? 0ms : Theme.fast; }
+    }
+    Rectangle {
+        x: root.indeterminate ? 0 : (root.width - 8px) * root.p + 6px;
+        y: (root.height - root.th) / 2;
+        width: root.indeterminate ? 0 : Math.max(0px, root.width - self.x);
+        height: root.th;
+        border-radius: root.th / 2;
+        background: Theme.secondary-container;
+        visible: !root.indeterminate;
+    }
+}
+
+export component TextField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <bool> mono: false;
+    in property <length> font-size: 14px;
+    callback accepted(string);
+    callback edited(string);
+    out property <bool> focused: input.has-focus;
+    public function focus-input() { input.focus(); }
+    min-height: 44px;
+    max-height: 44px;
+    border-radius: input.has-focus ? 10px : 14px;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+    background: Theme.surface-container-highest;
+    border-width: input.has-focus ? 2px : 0px;
+    border-color: Theme.primary;
+    input := TextInput {
+        x: 14px;
+        width: parent.width - 28px;
+        height: parent.height;
+        vertical-alignment: center;
+        text <=> root.text;
+        color: Theme.on-surface;
+        selection-background-color: Theme.primary.with-alpha(0.4);
+        font-size: root.font-size;
+        font-family: root.mono ? "monospace" : Theme.font;
+        single-line: true;
+        accepted => { root.accepted(self.text); }
+        edited => { root.edited(self.text); }
+    }
+    if root.text == "" && !input.has-focus: Text {
+        x: 14px;
+        width: parent.width - 28px;
+        height: parent.height;
+        text: root.placeholder;
+        color: Theme.on-surface-variant.with-alpha(0.7);
+        vertical-alignment: center;
+        font-family: Theme.font;
+        font-size: root.font-size;
+        overflow: elide;
+    }
+}
+
+// Connected button group (M3 Expressive): outer corners round, inner corners tight,
+// the selected segment morphs into a full pill and pops.
+export component ButtonGroup inherits HorizontalLayout {
+    in property <[string]> items;
+    in property <int> selected: 0;
+    in property <length> item-height: 44px;
+    in property <bool> enabled: true;
+    callback picked(int);
+    spacing: 3px;
+    for it[i] in root.items: Rectangle {
+        property <bool> sel: i == root.selected;
+        property <length> full: self.height / 2;
+        property <length> inner: 8px;
+        min-width: t.preferred-width + 22px;
+        horizontal-stretch: 1;
+        height: root.item-height;
+        border-top-left-radius: self.sel || i == 0 ? self.full : (ta.pressed ? self.full : self.inner);
+        border-bottom-left-radius: self.border-top-left-radius;
+        border-top-right-radius: self.sel || i == root.items.length - 1 ? self.full : (ta.pressed ? self.full : self.inner);
+        border-bottom-right-radius: self.border-top-right-radius;
+        background: self.sel ? Theme.primary : Theme.surface-container-highest;
+        opacity: root.enabled ? 1 : 0.4;
+        transform-scale: ta.pressed ? 0.94 : 1;
+        animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+        animate background { duration: Theme.fast; }
+        animate border-top-left-radius, border-top-right-radius, border-bottom-left-radius, border-bottom-right-radius {
+            duration: Theme.medium;
+            easing: cubic-bezier(0.2, 1.4, 0.4, 1);
+        }
+        StateLayer {
+            border-top-left-radius: parent.border-top-left-radius;
+            border-bottom-left-radius: parent.border-bottom-left-radius;
+            border-top-right-radius: parent.border-top-right-radius;
+            border-bottom-right-radius: parent.border-bottom-right-radius;
+            hover: ta.has-hover;
+            down: ta.pressed;
+            tint: parent.sel ? Theme.on-primary : Theme.on-surface;
+        }
+        t := Text {
+            text: it;
+            color: parent.sel ? Theme.on-primary : Theme.on-surface-variant;
+            font-family: Theme.font;
+            font-size: 14px;
+            font-weight: parent.sel ? 700 : 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        ta := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            clicked => { root.picked(i); }
+        }
+    }
+}
+
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <color> dot: #00000000;
+    callback clicked();
+    min-height: 34px;
+    max-height: 34px;
+    horizontal-stretch: 0;
+    min-width: chiplay.preferred-width;
+    border-radius: root.selected ? 17px : 10px;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+    transform-scale: ta.pressed ? 0.94 : 1;
+    animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+    background: root.selected ? Theme.secondary-container : Theme.surface-container-low.with-alpha(0);
+    animate background { duration: Theme.fast; }
+    border-width: root.selected ? 0px : 1px;
+    border-color: Theme.outline-variant;
+    StateLayer {
+        border-radius: parent.border-radius;
+        hover: ta.has-hover;
+        down: ta.pressed;
+    }
+    chiplay := HorizontalLayout {
+        padding-left: root.selected || root.has-icon || root.dot.alpha > 0 ? 8px : 14px;
+        padding-right: 14px;
+        spacing: 6px;
+        alignment: center;
+        if root.selected: Icon {
+            source: Icons.check;
+            size: 18px;
+            tint: Theme.on-secondary-container;
+        }
+        if !root.selected && root.has-icon: Icon {
+            source: root.icon;
+            size: 18px;
+            tint: Theme.on-surface-variant;
+        }
+        if root.dot.alpha > 0: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 12px;
+                height: 12px;
+                border-radius: 6px;
+                background: root.dot;
+            }
+        }
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            color: root.selected ? Theme.on-secondary-container : Theme.on-surface-variant;
+            font-family: Theme.font;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Badge inherits Rectangle {
+    in property <string> text;
+    in property <color> bg: Theme.tertiary-container;
+    in property <color> fg: Theme.on-tertiary-container;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    min-height: 28px;
+    max-height: 28px;
+    horizontal-stretch: 0;
+    min-width: badgelay.preferred-width;
+    border-radius: 14px;
+    background: root.bg;
+    badgelay := HorizontalLayout {
+        padding-left: root.has-icon ? 8px : 12px;
+        padding-right: 12px;
+        spacing: 6px;
+        if root.has-icon: Icon {
+            source: root.icon;
+            size: 16px;
+            tint: root.fg;
+        }
+        Text {
+            text: root.text;
+            color: root.fg;
+            vertical-alignment: center;
+            font-family: Theme.font;
+            font-size: 12px;
+            font-weight: 700;
+        }
+    }
+}
+
+export component Swatch inherits Rectangle {
+    in property <color> swatch;
+    in property <bool> selected;
+    in property <length> size: 34px;
+    callback clicked();
+    width: root.size;
+    height: root.size;
+    border-radius: root.selected ? root.size * 0.32 : root.size / 2;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+    transform-scale: sta.pressed ? 0.85 : root.selected ? 1.08 : sta.has-hover ? 1.05 : 1;
+    transform-rotation: root.selected ? 45deg : 0deg;
+    animate transform-scale, transform-rotation { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+    background: root.swatch;
+    border-width: root.selected ? 3px : 1px;
+    border-color: root.selected ? Theme.on-surface : Theme.outline-variant;
+    sta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Card with staggered entrance: set `order` to delay its appearance.
+export component Card inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <image> icon;
+    in property <bool> emphasis: false;
+    in property <int> order: 0;
+    background: root.emphasis ? Theme.surface-container-high : Theme.surface-container;
+    border-radius: Theme.r-xl;
+    opacity: Theme.revealed ? 1 : 0;
+    transform-scale: Theme.revealed ? 1 : 0.94;
+    animate opacity {
+        duration: Theme.revealed ? Theme.medium : 0ms;
+        delay: Theme.revealed && !Theme.reduce-motion ? root.order * 55ms : 0ms;
+        easing: cubic-bezier(0.05, 0.7, 0.1, 1);
+    }
+    animate transform-scale {
+        duration: Theme.revealed ? Theme.slow : 0ms;
+        delay: Theme.revealed && !Theme.reduce-motion ? root.order * 55ms : 0ms;
+        easing: cubic-bezier(0.2, 1.25, 0.4, 1);
+    }
+    VerticalLayout {
+        padding: 22px;
+        padding-top: 20px;
+        spacing: 18px;
+        HorizontalLayout {
+            spacing: 14px;
+            Rectangle {
+                width: 44px;
+                height: 44px;
+                border-radius: 15px;
+                background: Theme.primary-container;
+                Icon {
+                    source: root.icon;
+                    size: 24px;
+                    tint: Theme.on-primary-container;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Title {
+                    text: root.title;
+                    font-size: 19px;
+                    overflow: elide;
+                }
+                if root.subtitle != "": Caption {
+                    text: root.subtitle;
+                    font-weight: 500;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        @children
+    }
+}
+
+export component SettingRow inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <image> icon;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    min-height: 60px;
+    border-radius: srta.has-hover ? 22px : 18px;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+    background: root.checked ? Theme.secondary-container.with-alpha(0.45) : Theme.surface-container-high;
+    animate background { duration: Theme.fast; }
+    srta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.toggled(!root.checked); }
+    }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 14px;
+        Icon {
+            source: root.icon;
+            size: 22px;
+            tint: root.checked ? Theme.primary : Theme.on-surface-variant;
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 1px;
+            Text {
+                text: root.title;
+                color: Theme.on-surface;
+                font-family: Theme.font;
+                font-size: 15px;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            if root.subtitle != "": Text {
+                text: root.subtitle;
+                color: Theme.on-surface-variant;
+                font-family: Theme.font;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            M3Switch {
+                checked: root.checked;
+                enabled: root.enabled;
+                toggled(v) => { root.toggled(v); }
+            }
+        }
+    }
+}
+
+export component Dropdown inherits Rectangle {
+    in property <[string]> items;
+    in property <string> text;
+    in property <int> current: -1;
+    in property <length> menu-width: 240px;
+    callback picked(int);
+    min-height: 40px;
+    max-height: 40px;
+    border-radius: ta.pressed ? 12px : 20px;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+    background: Theme.surface-container-highest;
+    StateLayer {
+        border-radius: parent.border-radius;
+        hover: ta.has-hover;
+        down: ta.pressed;
+    }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 8px;
+        spacing: 6px;
+        Text {
+            text: root.text;
+            color: Theme.on-surface;
+            font-family: Theme.font;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        Icon {
+            source: Icons.expand;
+            size: 22px;
+            tint: Theme.on-surface-variant;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { popup.show(); }
+    }
+    popup := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: Math.max(root.width, root.menu-width);
+        height: Math.min(root.items.length * 40px + 16px, 340px);
+        Rectangle {
+            background: Theme.surface-container-high;
+            border-radius: 18px;
+            drop-shadow-blur: 18px;
+            drop-shadow-offset-y: 6px;
+            drop-shadow-color: #00000070;
+            clip: true;
+            Flickable {
+                mouse-drag-pan-enabled: false;
+                content-height: root.items.length * 40px + 16px;
+                for it[i] in root.items: Rectangle {
+                    x: 6px;
+                    y: 8px + i * 40px;
+                    width: parent.width - 12px;
+                    height: 40px;
+                    border-radius: 12px;
+                    background: i == root.current ? Theme.secondary-container : ita.has-hover ? Theme.on-surface.with-alpha(0.08) : Theme.on-surface.with-alpha(0);
+                    Text {
+                        x: 14px;
+                        width: parent.width - 28px;
+                        text: it;
+                        color: i == root.current ? Theme.on-secondary-container : Theme.on-surface;
+                        font-family: Theme.font;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    ita := TouchArea {
+                        clicked => {
+                            root.picked(i);
+                            popup.close();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Stepper inherits HorizontalLayout {
+    in property <int> value;
+    in property <int> minimum: 0;
+    in property <int> maximum: 100;
+    in property <int> step: 1;
+    in property <string> unit;
+    callback changed(int);
+    spacing: 4px;
+    alignment: start;
+    IconButton {
+        icon: Icons.remove;
+        variant: 1;
+        size: 36px;
+        enabled: root.value > root.minimum;
+        clicked => { root.changed(Math.max(root.minimum, root.value - root.step)); }
+    }
+    Rectangle {
+        min-width: 80px;
+        TextInput {
+            text: root.value + root.unit;
+            color: Theme.on-surface;
+            font-family: Theme.font;
+            font-size: 15px;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            accepted => {
+                if (self.text.is-float()) {
+                    root.changed(Math.clamp(Math.round(self.text.to-float() / root.step) * root.step, root.minimum, root.maximum));
+                }
+            }
+        }
+    }
+    IconButton {
+        icon: Icons.add;
+        variant: 1;
+        size: 36px;
+        enabled: root.value < root.maximum;
+        clicked => { root.changed(Math.min(root.maximum, root.value + root.step)); }
+    }
+}
+
+// Labelled slider row with value read-out and fine −/+ adjustment.
+export component SliderRow inherits VerticalLayout {
+    in property <string> label;
+    in property <string> display;
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in property <float> value;
+    in property <string> unit;
+    in property <int> stops: 0;
+    in property <bool> fine: true;
+    in property <bool> sqrt-scale: false;
+    in property <color> accent: Theme.primary;
+    in property <length> track: 24px;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    callback changed(float);
+    spacing: 4px;
+    HorizontalLayout {
+        Caption {
+            text: root.label;
+            font-size: 13px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        readout := Text {
+            text: root.display != "" && !sl.dragging-out ? root.display : Math.round(sl.shown * 100) / 100 + root.unit;
+            color: sl.dragging-out ? root.accent : Theme.on-surface;
+            font-family: Theme.display-font;
+            font-size: sl.dragging-out ? 22px : 18px;
+            font-weight: 800;
+            vertical-alignment: center;
+            animate font-size, color { duration: Theme.medium; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        if root.fine: VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: Icons.remove;
+                size: 32px;
+                variant: 1;
+                enabled: root.value > root.minimum;
+                clicked => { root.changed(Math.max(root.minimum, root.value - root.step)); }
+            }
+        }
+        sl := M3Slider {
+            minimum: root.minimum;
+            maximum: root.maximum;
+            step: root.step;
+            value: root.value;
+            unit: root.unit;
+            stops: root.stops;
+            accent: root.accent;
+            sqrt-scale: root.sqrt-scale;
+            track: root.track;
+            icon: root.icon;
+            has-icon: root.has-icon;
+            changed(v) => { root.changed(v); }
+        }
+        if root.fine: VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: Icons.add;
+                size: 32px;
+                variant: 1;
+                enabled: root.value < root.maximum;
+                clicked => { root.changed(Math.min(root.maximum, root.value + root.step)); }
+            }
+        }
+    }
+}
+
+export component BatteryPill inherits Rectangle {
+    in property <int> level;
+    in property <bool> charging;
+    property <color> c: root.charging ? Theme.success : root.level <= 15 ? Theme.error : root.level <= 30 ? Theme.warning : Theme.on-surface-variant;
+    width: 58px;
+    height: 24px;
+    border-radius: 12px;
+    background: Theme.surface-container-highest;
+    Rectangle {
+        x: 0;
+        width: parent.width * Math.clamp(root.level / 100, 0.12, 1);
+        height: parent.height;
+        border-radius: parent.border-radius;
+        background: root.c.with-alpha(0.28);
+        animate width { duration: Theme.slow; easing: cubic-bezier(0.05, 0.7, 0.1, 1); }
+    }
+    HorizontalLayout {
+        alignment: center;
+        spacing: 2px;
+        if root.charging: Icon {
+            source: Icons.bolt;
+            size: 14px;
+            tint: root.c;
+        }
+        Text {
+            text: root.level + "%";
+            color: Theme.on-surface;
+            font-family: Theme.font;
+            font-size: 11px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Device entry of the navigation rail; `compact` = collapsed rail (icon only).
+export component NavItem inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <image> icon;
+    in property <bool> selected;
+    in property <int> battery: -1;
+    in property <bool> charging;
+    in property <bool> warn: false;
+    in property <bool> compact: false;
+    callback clicked();
+    min-height: root.compact ? 66px : 64px;
+    border-radius: root.selected ? 22px : 32px;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+    background: root.selected && !root.compact ? Theme.secondary-container : Theme.secondary-container.with-alpha(0);
+    animate background { duration: Theme.fast; }
+    StateLayer {
+        border-radius: parent.border-radius;
+        hover: ta.has-hover;
+        down: ta.pressed;
+    }
+    if !root.compact: HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
+        Rectangle {
+            width: 40px;
+            height: 40px;
+            Image {
+                source: Shapes.cookie9;
+                width: 40px;
+                height: 40px;
+                colorize: root.selected ? Theme.primary : Theme.surface-container-highest;
+                transform-rotation: root.selected ? 40deg : 0deg;
+                transform-scale: ta.pressed ? 0.85 : 1;
+                animate transform-rotation { duration: Theme.slow; easing: cubic-bezier(0.2, 1.3, 0.4, 1); }
+                animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+            }
+            Icon {
+                source: root.icon;
+                size: 22px;
+                tint: root.selected ? Theme.on-primary : Theme.on-surface-variant;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 1px;
+            Text {
+                text: root.title;
+                color: root.selected ? Theme.on-secondary-container : Theme.on-surface;
+                font-family: Theme.font;
+                font-size: 14px;
+                font-weight: 700;
+                overflow: elide;
+            }
+            if root.subtitle != "": Text {
+                text: root.subtitle;
+                color: root.warn ? Theme.tertiary : Theme.on-surface-variant;
+                font-family: Theme.font;
+                font-size: 11px;
+                overflow: elide;
+            }
+        }
+        if root.battery >= 0: VerticalLayout {
+            alignment: center;
+            BatteryPill {
+                level: root.battery;
+                charging: root.charging;
+            }
+        }
+    }
+    if root.compact: VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 46px;
+                height: 46px;
+                Image {
+                    source: Shapes.cookie9;
+                    width: 46px;
+                    height: 46px;
+                    colorize: root.selected ? Theme.primary : Theme.surface-container-highest;
+                    transform-rotation: root.selected ? 40deg : 0deg;
+                    transform-scale: ta.pressed ? 0.85 : 1;
+                    animate transform-rotation { duration: Theme.slow; easing: cubic-bezier(0.2, 1.3, 0.4, 1); }
+                    animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+                }
+                Icon {
+                    source: root.icon;
+                    size: 24px;
+                    tint: root.selected ? Theme.on-primary : Theme.on-surface-variant;
+                }
+            }
+        }
+        if root.battery >= 0: Text {
+            text: root.battery + "%";
+            horizontal-alignment: center;
+            color: root.charging ? Theme.success : root.battery <= 15 ? Theme.error : Theme.on-surface-variant;
+            font-family: Theme.font;
+            font-size: 10px;
+            font-weight: 700;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Menu entry of the rail. Its selection pill is drawn by the rail (sliding indicator).
+export component MenuItem inherits Rectangle {
+    in property <string> title;
+    in property <image> icon;
+    in property <bool> selected;
+    in property <bool> compact: false;
+    callback clicked();
+    min-height: root.compact ? 60px : 48px;
+    max-height: root.compact ? 60px : 48px;
+    border-radius: 24px;
+    StateLayer {
+        x: root.compact ? (parent.width - 56px) / 2 : 0;
+        y: root.compact ? 4px : 0;
+        width: root.compact ? 56px : parent.width;
+        height: root.compact ? 32px : parent.height;
+        border-radius: root.compact ? 16px : 24px;
+        hover: ta.has-hover && !root.selected;
+        down: ta.pressed;
+    }
+    if !root.compact: HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 16px;
+        spacing: 14px;
+        Icon {
+            source: root.icon;
+            size: 22px;
+            tint: root.selected ? Theme.on-secondary-container : Theme.on-surface-variant;
+        }
+        Text {
+            text: root.title;
+            color: root.selected ? Theme.on-secondary-container : Theme.on-surface-variant;
+            font-family: Theme.font;
+            font-size: 14px;
+            font-weight: root.selected ? 700 : 600;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+    }
+    if root.compact: Icon {
+        x: (parent.width - 22px) / 2;
+        y: 9px;
+        width: 22px;
+        height: 22px;
+        source: root.icon;
+        size: 22px;
+        tint: root.selected ? Theme.on-secondary-container : Theme.on-surface-variant;
+    }
+    if root.compact: Text {
+        x: 0;
+        y: 38px;
+        width: parent.width;
+        text: root.title;
+        horizontal-alignment: center;
+        color: root.selected ? Theme.on-surface : Theme.on-surface-variant;
+        font-family: Theme.font;
+        font-size: 11px;
+        font-weight: root.selected ? 700 : 600;
+        overflow: elide;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: Theme.outline-variant.with-alpha(0.6);
+}
+
+export component Notice inherits Rectangle {
+    in property <string> text;
+    in property <image> icon: Icons.info;
+    in property <int> tone: 0; // 0 info, 1 warning, 2 error, 3 success
+    property <color> bg: root.tone == 2 ? Theme.error-container : root.tone == 1 ? Theme.tertiary-container : root.tone == 3 ? Theme.primary-container : Theme.surface-container-highest;
+    property <color> fg: root.tone == 2 ? Theme.on-error-container : root.tone == 1 ? Theme.on-tertiary-container : root.tone == 3 ? Theme.on-primary-container : Theme.on-surface-variant;
+    border-radius: 18px;
+    background: root.bg;
+    animate background { duration: Theme.medium; }
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: 14px;
+        spacing: 12px;
+        Icon {
+            source: root.icon;
+            size: 20px;
+            tint: root.fg;
+        }
+        Text {
+            text: root.text;
+            color: root.fg;
+            font-family: Theme.font;
+            font-size: 13px;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+// Code / command box with a copy button.
+export component CommandBox inherits Rectangle {
+    in property <string> command;
+    callback copy(string);
+    min-height: 48px;
+    border-radius: 16px;
+    background: Theme.surface-container-lowest;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 6px;
+        spacing: 8px;
+        Text {
+            text: root.command;
+            color: Theme.on-surface;
+            font-family: "monospace";
+            font-size: 12px;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: Icons.copy;
+                size: 36px;
+                clicked => { root.copy(root.command); }
+            }
+        }
+    }
+}
+
+// Scroll container: mouse wheel and touchpad only (left click never scrolls), smooth wheel
+// steps, and a scrollbar whose thumb can be dragged.
+export component ScrollArea inherits Rectangle {
+    in property <length> inner-height;
+    in property <length> inner-width: self.width;
+    in property <bool> bar: true;
+    in-out property <length> offset: 0px;
+    out property <length> max-offset: Math.max(0px, root.inner-height - root.height);
+    out property <length> visible-y: -flick.content-y;
+    // The scrollbar floats over the content's right padding: the width never depends on
+    // whether it is shown (no layout loop, no reflow when content grows).
+    out property <length> view-width: root.width;
+    property <bool> dragging: false;
+    clip: true;
+    public function to-top() {
+        root.offset = 0px;
+        flick.content-y = 0px;
+    }
+    changed max-offset => {
+        if root.offset > root.max-offset {
+            root.offset = root.max-offset;
+            flick.content-y = -root.offset;
+        }
+    }
+    flick := Flickable {
+        width: root.width;
+        height: root.height;
+        content-width: root.inner-width;
+        content-height: root.inner-height;
+        interactive: true;
+        mouse-drag-pan-enabled: false;
+        animate content-y { duration: Theme.reduce-motion || root.dragging ? 0ms : 160ms; easing: cubic-bezier(0.2, 0.8, 0.3, 1); }
+        flicked => { root.offset = -self.content-y; }
+        TouchArea {
+            width: root.inner-width;
+            height: Math.max(root.height, root.inner-height);
+            scroll-event(e) => {
+                if root.max-offset <= 0 || e.delta-y == 0 {
+                    return reject;
+                }
+                root.offset = Math.clamp(root.offset - e.delta-y, 0px, root.max-offset);
+                flick.content-y = -root.offset;
+                accept
+            }
+        }
+        @children
+    }
+    // scrollbar
+    if root.bar && root.max-offset > 0: sb := Rectangle {
+        property <length> track: root.height - 8px;
+        property <length> thumb: Math.max(36px, self.track * root.height / Math.max(1px, root.inner-height));
+        property <length> pressed-offset;
+        x: root.width - 12px;
+        y: 4px;
+        width: 10px;
+        height: self.track;
+        TouchArea {
+            mouse-cursor: default;
+            clicked => {
+                // page up / down towards the click
+                if self.mouse-y < (root.offset / root.max-offset) * (sb.track - sb.thumb) {
+                    root.offset = Math.max(0px, root.offset - root.height * 0.9);
+                } else {
+                    root.offset = Math.min(root.max-offset, root.offset + root.height * 0.9);
+                }
+                flick.content-y = -root.offset;
+            }
+        }
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (root.offset / Math.max(1px, root.max-offset)) * (sb.track - sb.thumb);
+            width: ta.pressed || ta.has-hover ? 10px : 6px;
+            height: sb.thumb;
+            border-radius: self.width / 2;
+            background: ta.pressed ? Theme.on-surface-variant : Theme.outline.with-alpha(ta.has-hover ? 0.9 : 0.55);
+            animate width { duration: Theme.fast; }
+            ta := TouchArea {
+                mouse-cursor: default;
+                pointer-event(ev) => {
+                    if ev.kind == PointerEventKind.down {
+                        sb.pressed-offset = root.offset;
+                        root.dragging = true;
+                    } else if ev.kind == PointerEventKind.up {
+                        root.dragging = false;
+                    }
+                }
+                moved => {
+                    if self.pressed {
+                        root.offset = Math.clamp(
+                            sb.pressed-offset + (self.mouse-y - self.pressed-y) * root.max-offset / Math.max(1px, sb.track - sb.thumb),
+                            0px, root.max-offset);
+                        flick.content-y = -root.offset;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,809 @@
+// First-run setup wizard: access rights, optional daemons, preferences, device scan.
+import { Theme, Icons } from "theme.slint";
+import { App } from "state.slint";
+import { M3Button, IconButton, SettingRow, Swatch, Caption, Headline, Title, Body, Notice, Icon, Shapes, Badge, LoadingIndicator, CommandBox, Chip, NavItem, ScrollArea, ButtonGroup } from "widgets.slint";
+
+component StepDots inherits HorizontalLayout {
+    in property <int> count;
+    in property <int> current;
+    spacing: 6px;
+    alignment: start;
+    for i in root.count: Rectangle {
+        width: i == root.current ? 36px : 10px;
+        height: 10px;
+        border-radius: 5px;
+        background: i == root.current ? Theme.primary : i < root.current ? Theme.primary.with-alpha(0.45) : Theme.outline-variant;
+        animate width { duration: Theme.medium; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+        animate background { duration: Theme.fast; }
+    }
+}
+
+component FeatureTile inherits Rectangle {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> text;
+    in property <int> order;
+    min-width: 200px;
+    horizontal-stretch: 1;
+    border-radius: 24px;
+    background: Theme.surface-container-high;
+    opacity: Theme.revealed ? 1 : 0;
+    transform-scale: Theme.revealed ? 1 : 0.9;
+    animate opacity { duration: Theme.revealed ? Theme.medium : 0ms; delay: Theme.revealed ? 120ms + root.order * 80ms : 0ms; }
+    animate transform-scale { duration: Theme.revealed ? Theme.slow : 0ms; delay: Theme.revealed ? 120ms + root.order * 80ms : 0ms; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+    VerticalLayout {
+        padding: 18px;
+        spacing: 8px;
+        Rectangle {
+            width: 44px;
+            height: 44px;
+            Image {
+                source: Shapes.cookie9;
+                width: 44px;
+                height: 44px;
+                colorize: Theme.primary-container;
+            }
+            Icon {
+                source: root.icon;
+                size: 22px;
+                tint: Theme.on-primary-container;
+            }
+        }
+        Text {
+            text: root.title;
+            color: Theme.on-surface;
+            font-family: Theme.display-font;
+            font-size: 16px;
+            font-weight: 700;
+            wrap: word-wrap;
+        }
+        Body {
+            text: root.text;
+            font-size: 13px;
+        }
+    }
+}
+
+component DaemonRow inherits Rectangle {
+    in property <string> name;
+    in property <string> description;
+    in property <bool> available;
+    in property <string> command;
+    border-radius: 24px;
+    background: Theme.surface-container-high;
+    VerticalLayout {
+        padding: 18px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                spacing: 2px;
+                Text {
+                    text: root.name;
+                    color: Theme.on-surface;
+                    font-family: Theme.display-font;
+                    font-size: 17px;
+                    font-weight: 700;
+                }
+                Caption {
+                    text: root.description;
+                    wrap: word-wrap;
+                    font-weight: 500;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Badge {
+                    text: root.available ? @tr("Actif") : @tr("Absent");
+                    bg: root.available ? Theme.primary : Theme.surface-container-highest;
+                    fg: root.available ? Theme.on-primary : Theme.on-surface-variant;
+                    has-icon: root.available;
+                    icon: Icons.check;
+                }
+            }
+        }
+        if !root.available: CommandBox {
+            command: root.command;
+            copy(c) => { App.copy-text(c); }
+        }
+    }
+}
+
+
+// Numbered tip used by the "devices" step.
+component Tip inherits HorizontalLayout {
+    in property <int> n;
+    in property <string> text;
+    spacing: 12px;
+    VerticalLayout {
+        alignment: start;
+        Rectangle {
+            width: 28px;
+            height: 28px;
+            border-radius: 14px;
+            background: Theme.secondary-container;
+            Text {
+                text: root.n;
+                color: Theme.on-secondary-container;
+                font-weight: 800;
+                font-size: 13px;
+            }
+        }
+    }
+    Text {
+        text: root.text;
+        color: Theme.on-surface;
+        font-size: 14px;
+        wrap: word-wrap;
+        horizontal-stretch: 1;
+        vertical-alignment: center;
+    }
+}
+
+export component Onboarding inherits Rectangle {
+    background: Theme.surface;
+    property <int> step: App.onboarding-step;
+    property <int> count: 6;
+    property <int> last-step: 0;
+    property <length> slide: 0px;
+    property <float> fade: 1;
+    property <bool> moving: false;
+    property <bool> wide: root.width > 1020px;
+    property <bool> show-tips: false;
+    changed step => {
+        root.moving = false;
+        root.slide = root.step > root.last-step ? 70px : -70px;
+        root.fade = 0;
+        root.last-step = root.step;
+        Theme.revealed = false;
+        scroll.to-top();
+        t.running = true;
+    }
+    t := Timer {
+        interval: 30ms;
+        running: false;
+        triggered => {
+            root.moving = true;
+            root.slide = 0px;
+            root.fade = 1;
+            Theme.revealed = true;
+            self.running = false;
+        }
+    }
+    animate slide { duration: root.moving ? Theme.slow : 0ms; easing: cubic-bezier(0.05, 0.7, 0.1, 1); }
+    animate fade { duration: root.moving ? Theme.medium : 0ms; }
+    // swallow clicks to the app behind
+    TouchArea { }
+
+    HorizontalLayout {
+        padding: root.wide ? 20px : 12px;
+        spacing: 20px;
+        // ---------------------------------------------------------- decorative side panel
+        if root.wide: Rectangle {
+            width: Math.min(400px, root.width * 0.32);
+            border-radius: 36px;
+            background: Theme.primary-container;
+            clip: true;
+            Image {
+                source: Shapes.sunny;
+                x: -120px;
+                y: parent.height - 300px;
+                width: 420px;
+                height: 420px;
+                colorize: Theme.primary.with-alpha(0.22);
+                transform-rotation: root.step * 45deg;
+                animate transform-rotation { duration: Theme.slow; easing: cubic-bezier(0.2, 1.1, 0.3, 1); }
+            }
+            Image {
+                source: Shapes.flower;
+                x: parent.width - 150px;
+                y: -40px;
+                width: 220px;
+                height: 220px;
+                colorize: Theme.tertiary.with-alpha(0.3);
+                transform-rotation: -root.step * 60deg;
+                animate transform-rotation { duration: Theme.slow; easing: cubic-bezier(0.2, 1.2, 0.4, 1); }
+            }
+            VerticalLayout {
+                padding: 30px;
+                spacing: 14px;
+                HorizontalLayout {
+                    spacing: 14px;
+                    Image {
+                        source: @image-url("../../../assets/openmkey.svg");
+                        width: 52px;
+                        height: 52px;
+                        transform-rotation: root.step * 8deg;
+                        animate transform-rotation { duration: Theme.slow; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        Text {
+                            text: "OpenMKey";
+                            color: Theme.on-primary-container;
+                            font-family: Theme.display-font;
+                            font-size: 26px;
+                            font-weight: 800;
+                        }
+                        Text {
+                            text: @tr("Configuration initiale");
+                            color: Theme.on-primary-container.with-alpha(0.8);
+                            font-family: Theme.font;
+                            font-size: 13px;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+                Rectangle {
+                    height: 8px;
+                }
+                for label[i] in [@tr("Bienvenue"), @tr("Accès aux périphériques"), @tr("Appareils"), @tr("Pilotes complémentaires"), @tr("Préférences"), @tr("C'est prêt")]: Rectangle {
+                    min-height: 50px;
+                    border-radius: i == root.step ? 18px : 25px;
+                    background: i == root.step ? Theme.primary : Theme.primary.with-alpha(0);
+                    animate background { duration: Theme.fast; }
+                    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        padding-top: 6px;
+                        padding-bottom: 6px;
+                        spacing: 14px;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 30px;
+                                height: 30px;
+                                border-radius: 15px;
+                                background: i == root.step ? Theme.on-primary : i < root.step ? Theme.primary : Theme.on-primary-container.with-alpha(0.12);
+                                if i < root.step: Icon {
+                                    source: Icons.check;
+                                    size: 18px;
+                                    tint: Theme.on-primary;
+                                }
+                                if i >= root.step: Text {
+                                    text: i + 1;
+                                    color: i == root.step ? Theme.primary : Theme.on-primary-container;
+                                    font-family: Theme.font;
+                                    font-weight: 800;
+                                    font-size: 13px;
+                                }
+                            }
+                        }
+                        Text {
+                            text: label;
+                            color: i == root.step ? Theme.on-primary : Theme.on-primary-container;
+                            font-family: Theme.font;
+                            font-size: 15px;
+                            font-weight: i == root.step ? 800 : 600;
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                }
+                Rectangle {
+                    vertical-stretch: 1;
+                }
+                Text {
+                    text: "v" + App.version + " · GPL-3.0";
+                    color: Theme.on-primary-container.with-alpha(0.7);
+                    font-family: Theme.font;
+                    font-size: 12px;
+                }
+            }
+        }
+        // ---------------------------------------------------------- content: header, scrolling body, fixed footer
+        VerticalLayout {
+            horizontal-stretch: 1;
+            padding-top: root.wide ? 20px : 8px;
+            spacing: 12px;
+            HorizontalLayout {
+                padding-left: root.wide ? 24px : 8px;
+                padding-right: root.wide ? 12px : 4px;
+                spacing: 8px;
+                VerticalLayout {
+                    alignment: center;
+                    StepDots {
+                        count: root.count;
+                        current: root.step;
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+                M3Button {
+                    text: @tr("Passer");
+                    variant: 3;
+                    clicked => { App.onboarding-finish(); }
+                }
+            }
+            scroll := ScrollArea {
+                vertical-stretch: 1;
+                inner-height: pages.preferred-height + 24px;
+                pages := VerticalLayout {
+                    x: root.slide;
+                    y: 0px;
+                    width: scroll.view-width;
+                    padding-left: root.wide ? 24px : 8px;
+                    padding-right: root.wide ? 24px : 8px;
+                    padding-bottom: 12px;
+                    spacing: 18px;
+                    alignment: start;
+                    opacity: root.fade;
+                    // ---- 0 welcome
+                    if root.step == 0: VerticalLayout {
+                        spacing: 18px;
+                        HorizontalLayout {
+                            alignment: start;
+                            Rectangle {
+                                width: 92px;
+                                height: 92px;
+                                Image {
+                                    source: Shapes.cookie12;
+                                    width: 92px;
+                                    height: 92px;
+                                    colorize: Theme.primary;
+                                    transform-rotation: Theme.revealed ? 90deg : 0deg;
+                                    animate transform-rotation { duration: Theme.slow; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+                                }
+                                Icon {
+                                    source: Icons.wave;
+                                    size: 44px;
+                                    tint: Theme.on-primary;
+                                }
+                            }
+                        }
+                        Headline {
+                            text: @tr("Bienvenue dans OpenMKey");
+                            font-size: root.width < 900px ? 34px : 44px;
+                            wrap: word-wrap;
+                        }
+                        Body {
+                            text: @tr("Réglez vos souris et claviers gaming sous Linux : paliers DPI, fréquence jusqu'à 8 kHz, LOD, Motion Sync, boutons, macros, couleur de la LED du capteur. L'éclairage RGB reste géré par TuxRGB. Quelques étapes rapides et tout fonctionnera du premier coup.");
+                            font-size: 16px;
+                        }
+                        FlexboxLayout {
+                            spacing: 12px;
+                            FeatureTile {
+                                order: 0;
+                                icon: Icons.speed;
+                                title: @tr("Réglages matériels complets");
+                                text: @tr("DPI X/Y par palier, polling 125 Hz → 8 kHz, LOD, anti-rebond, veille, profils embarqués.");
+                            }
+                            FeatureTile {
+                                order: 1;
+                                icon: Icons.extension;
+                                title: @tr("Protocoles ouverts");
+                                text: @tr("ATK · VXE · VGN · Pulsar, Logitech HID++, Razer, QMK/VIA/Vial et libratbag.");
+                            }
+                            FeatureTile {
+                                order: 2;
+                                icon: Icons.apps;
+                                title: @tr("Profils par application");
+                                text: @tr("Votre configuration change toute seule selon le jeu ou le logiciel lancé, et s'applique dès qu'un appareil est branché.");
+                            }
+                        }
+                    }
+                    // ---- 1 udev
+                    if root.step == 1: VerticalLayout {
+                        spacing: 16px;
+                        Headline {
+                            text: @tr("Accès aux périphériques");
+                            wrap: word-wrap;
+                        }
+                        Body {
+                            text: @tr("Linux réserve par défaut les interfaces HID brutes (hidraw) à l'administrateur. Les règles udev d'OpenMKey donnent l'accès à la personne connectée à la session (uaccess), uniquement pour les fabricants de périphériques gaming connus. Aucun périphérique n'est ouvert en écriture pour tout le monde.");
+                            font-size: 15px;
+                        }
+                        Rectangle {
+                            min-height: 92px;
+                            border-radius: 28px;
+                            background: App.udev-installed || App.udev-done ? Theme.primary-container : Theme.tertiary-container;
+                            animate background { duration: Theme.medium; }
+                            HorizontalLayout {
+                                padding: 18px;
+                                spacing: 16px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    if App.busy: LoadingIndicator {
+                                        size: 56px;
+                                        running: App.busy && App.onboarding;
+                                    }
+                                    if !App.busy: Rectangle {
+                                        width: 56px;
+                                        height: 56px;
+                                        Image {
+                                            source: Shapes.cookie9;
+                                            width: 56px;
+                                            height: 56px;
+                                            colorize: App.udev-installed || App.udev-done ? Theme.primary : Theme.tertiary;
+                                            transform-rotation: App.udev-installed || App.udev-done ? 120deg : 0deg;
+                                            transform-scale: App.udev-installed || App.udev-done ? 1 : 0.9;
+                                            animate transform-rotation, transform-scale { duration: Theme.slow; easing: cubic-bezier(0.2, 1.5, 0.4, 1); }
+                                        }
+                                        Icon {
+                                            source: App.udev-installed || App.udev-done ? Icons.check : Icons.shield;
+                                            size: 28px;
+                                            tint: App.udev-installed || App.udev-done ? Theme.on-primary : Theme.on-tertiary;
+                                        }
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 4px;
+                                    horizontal-stretch: 1;
+                                    Text {
+                                        text: App.udev-installed || App.udev-done ? (App.udev-current ? @tr("Règles installées") : @tr("Règles d'une ancienne version : réinstallez-les")) : @tr("Règles non installées");
+                                        color: App.udev-installed || App.udev-done ? Theme.on-primary-container : Theme.on-tertiary-container;
+                                        font-family: Theme.display-font;
+                                        font-size: 20px;
+                                        font-weight: 800;
+                                        wrap: word-wrap;
+                                    }
+                                    Text {
+                                        text: App.udev-done ? @tr("Débranchez puis rebranchez vos souris et claviers pour appliquer les droits.") : App.udev-denied > 0 ? @tr("{} nœud(s) hidraw actuellement inaccessible(s) pour votre utilisateur.", App.udev-denied) : @tr("/etc/udev/rules.d/70-openmkey.rules");
+                                        color: App.udev-installed || App.udev-done ? Theme.on-primary-container : Theme.on-tertiary-container;
+                                        font-family: Theme.font;
+                                        font-size: 13px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+                        SettingRow {
+                            title: @tr("Macros logicielles (uinput)");
+                            subtitle: @tr("Autorise le clavier virtuel qui teste et joue vos macros");
+                            icon: Icons.keyboard;
+                            checked: App.opt-uinput;
+                            toggled(v) => { App.set-option("uinput", v); }
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            M3Button {
+                                text: App.udev-installed || App.udev-done ? @tr("Réinstaller les règles") : @tr("Installer les règles");
+                                large: true;
+                                has-icon: true;
+                                icon: Icons.shield;
+                                enabled: !App.busy;
+                                clicked => { App.install-udev(); }
+                            }
+                        }
+                        Caption {
+                            text: @tr("Le mot de passe administrateur est demandé une seule fois (pkexec). Un petit programme d'aide écrit uniquement /etc/udev/rules.d/70-openmkey.rules après l'avoir vérifié ligne par ligne, puis recharge udev. OpenMKey lui-même ne tourne jamais en root.");
+                            wrap: word-wrap;
+                            font-weight: 500;
+                        }
+                    }
+                    // ---- 2 devices
+                    if root.step == 2: VerticalLayout {
+                        spacing: 16px;
+                        Headline {
+                            text: @tr("Vos appareils");
+                            wrap: word-wrap;
+                        }
+                        Body {
+                            text: @tr("Voici ce qu'OpenMKey a détecté. Les nouveaux appareils sont reconnus dès qu'ils sont branchés, sans relancer l'application.");
+                            font-size: 15px;
+                        }
+                        if App.busy || !App.loaded: HorizontalLayout {
+                            spacing: 14px;
+                            alignment: start;
+                            LoadingIndicator {
+                                size: 44px;
+                                running: (App.busy || !App.loaded) && root.step == 2;
+                            }
+                            Text {
+                                text: @tr("Détection des périphériques…");
+                                color: Theme.on-surface-variant;
+                                vertical-alignment: center;
+                                wrap: word-wrap;
+                            }
+                        }
+                        for d in App.devices: NavItem {
+                            title: d.name;
+                            subtitle: d.subtitle;
+                            icon: d.kind == 1 ? Icons.keyboard : d.kind == 2 ? Icons.receiver : Icons.mouse;
+                            battery: d.battery;
+                            charging: d.charging;
+                            warn: d.level == 2 || d.level == 3;
+                            selected: false;
+                        }
+                        if App.loaded && App.devices.length == 0: Notice {
+                            text: @tr("Aucun périphérique configurable n'est détecté pour l'instant.");
+                            tone: 1;
+                            icon: Icons.warning;
+                        }
+                        if App.conflicts != "": Notice {
+                            text: @tr("Ces logiciels modifient aussi les réglages des souris : {}. Évitez de changer le même appareil dans les deux applications. TuxRGB et OpenRGB peuvent rester ouverts.", App.conflicts);
+                            tone: 0;
+                            icon: Icons.info;
+                        }
+                        Rectangle {
+                            border-radius: 24px;
+                            background: Theme.surface-container-high;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 12px;
+                                Text {
+                                    text: @tr("Tous vos périphériques sont-ils reconnus ?");
+                                    color: Theme.on-surface;
+                                    font-family: Theme.display-font;
+                                    font-size: 18px;
+                                    font-weight: 700;
+                                    wrap: word-wrap;
+                                }
+                                FlexboxLayout {
+                                    spacing: 10px;
+                                    M3Button {
+                                        text: @tr("Oui, tout est là");
+                                        variant: root.show-tips ? 2 : 0;
+                                        has-icon: true;
+                                        icon: Icons.check;
+                                        clicked => {
+                                            root.show-tips = false;
+                                            App.onboarding-step = root.step + 1;
+                                        }
+                                    }
+                                    M3Button {
+                                        text: @tr("Non, il en manque");
+                                        variant: root.show-tips ? 0 : 1;
+                                        has-icon: true;
+                                        icon: Icons.help;
+                                        clicked => { root.show-tips = true; }
+                                    }
+                                }
+                                if root.show-tips: VerticalLayout {
+                                    spacing: 12px;
+                                    padding-top: 6px;
+                                    Tip {
+                                        n: 1;
+                                        text: @tr("Fermez Piper, Solaar, Polychromatic ou le démon OpenRazer s'ils pilotent le même appareil, puis cliquez sur « Rechercher à nouveau ».");
+                                    }
+                                    Tip {
+                                        n: 2;
+                                        text: @tr("Débranchez puis rebranchez la souris, le clavier ou le dongle : les droits d'accès s'appliquent au branchement.");
+                                    }
+                                    Tip {
+                                        n: 3;
+                                        text: App.udev-installed ? @tr("Les règles udev sont installées. Si l'appareil reste absent, sa marque n'est peut-être pas encore connue : signalez-la sur GitHub avec la sortie de « openmkey --list ».") : @tr("Installez les règles udev (étape précédente) : sans elles, Linux bloque l'accès aux réglages.");
+                                    }
+                                    Tip {
+                                        n: 4;
+                                        text: @tr("Souris sans fil : bougez-la pour la sortir de veille, ou branchez-la en USB le temps de la configuration.");
+                                    }
+                                    Tip {
+                                        n: 5;
+                                        text: @tr("Certaines marques passent par libratbag ou OpenRazer : voyez l'étape suivante.");
+                                    }
+                                    FlexboxLayout {
+                                        spacing: 10px;
+                                        M3Button {
+                                            text: @tr("Rechercher à nouveau");
+                                            variant: 1;
+                                            has-icon: true;
+                                            icon: Icons.refresh;
+                                            enabled: !App.busy;
+                                            clicked => { App.refresh(); }
+                                        }
+                                        if !App.udev-installed: M3Button {
+                                            text: @tr("Installer les règles udev");
+                                            variant: 2;
+                                            has-icon: true;
+                                            icon: Icons.shield;
+                                            enabled: !App.busy;
+                                            clicked => { App.install-udev(); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // ---- 3 daemons
+                    if root.step == 3: VerticalLayout {
+                        spacing: 16px;
+                        Headline {
+                            text: @tr("Pilotes complémentaires");
+                            wrap: word-wrap;
+                        }
+                        Body {
+                            text: @tr("Facultatif. OpenMKey pilote nativement ATK/VXE/VGN, Pulsar, Logitech, Razer et les claviers QMK/VIA. Ces services libres ajoutent d'autres marques ; OpenMKey les utilise automatiquement s'ils sont présents.");
+                            font-size: 15px;
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            Badge {
+                                text: @tr("Système détecté : {}", App.distro-name);
+                                bg: Theme.surface-container-highest;
+                                fg: Theme.on-surface;
+                                has-icon: true;
+                                icon: Icons.devices;
+                            }
+                        }
+                        DaemonRow {
+                            name: "libratbag (ratbagd)";
+                            description: @tr("SteelSeries, Glorious, Roccat, ASUS, Logitech : paliers DPI, boutons et profils embarqués.");
+                            available: App.ratbag-available;
+                            command: App.ratbag-command;
+                        }
+                        DaemonRow {
+                            name: "OpenRazer";
+                            description: @tr("Souris et claviers Razer (pilote noyau + démon). OpenMKey n'y règle que le DPI, la fréquence et la veille.");
+                            available: App.openrazer-available;
+                            command: App.openrazer-command;
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            M3Button {
+                                text: @tr("Vérifier à nouveau");
+                                variant: 1;
+                                has-icon: true;
+                                icon: Icons.refresh;
+                                clicked => { App.refresh(); }
+                            }
+                        }
+                    }
+                    // ---- 4 preferences
+                    if root.step == 4: VerticalLayout {
+                        spacing: 14px;
+                        Headline {
+                            text: @tr("Vos préférences");
+                            wrap: word-wrap;
+                        }
+                        SettingRow {
+                            title: @tr("Suivre le thème de KDE");
+                            subtitle: @tr("Couleurs, accent et mode clair / sombre du bureau, mis à jour en direct");
+                            icon: Icons.palette;
+                            checked: App.opt-follow-system;
+                            toggled(v) => { App.set-option("follow-system", v); }
+                        }
+                        if !App.opt-follow-system: VerticalLayout {
+                            spacing: 10px;
+                            Caption {
+                                text: @tr("Thème de l'application");
+                            }
+                            ButtonGroup {
+                                items: [@tr("Clair"), @tr("Sombre"), "AMOLED"];
+                                selected: App.theme-mode;
+                                picked(i) => { App.set-theme-mode(i); }
+                            }
+                            Caption {
+                                text: @tr("Couleur de l'interface");
+                            }
+                            FlexboxLayout {
+                                spacing: 10px;
+                                for c in [#6750A4, #0061A4, #006E1C, #9C4146, #8B5000, #006A6A, #B4136D, #5B5F00, #FF5722]: Swatch {
+                                    swatch: c;
+                                    size: 40px;
+                                    selected: App.seed == c;
+                                    clicked => { App.set-seed(c); }
+                                }
+                            }
+                        }
+                        Caption {
+                            text: @tr("Langue");
+                        }
+                        ButtonGroup {
+                            items: [@tr("Automatique"), "Français", "English"];
+                            selected: App.language-index;
+                            picked(i) => { App.set-language(i); }
+                        }
+                        SettingRow {
+                            title: @tr("Lancer à l'ouverture de session");
+                            subtitle: @tr("Vos profils s'appliquent dès la connexion");
+                            icon: Icons.login;
+                            checked: App.opt-autostart;
+                            toggled(v) => { App.set-option("autostart", v); }
+                        }
+                        SettingRow {
+                            title: @tr("Rester actif en arrière-plan");
+                            subtitle: @tr("Fermer la fenêtre garde OpenMKey dans la zone de notification jusqu'à l'extinction");
+                            icon: Icons.tray;
+                            checked: App.opt-background;
+                            toggled(v) => { App.set-option("background", v); }
+                        }
+                        SettingRow {
+                            title: @tr("Rechercher les mises à jour");
+                            subtitle: @tr("Nouvelles versions publiées sur GitHub");
+                            icon: Icons.update;
+                            checked: App.opt-auto-update;
+                            toggled(v) => { App.set-option("auto-update", v); }
+                        }
+                        if App.is-appimage && !App.menu-managed-elsewhere: SettingRow {
+                            title: @tr("Ajouter au menu des applications");
+                            subtitle: @tr("Raccourci et icône dans votre lanceur");
+                            icon: Icons.install-desktop;
+                            checked: App.menu-integrated;
+                            toggled(v) => { App.integrate-menu(v); }
+                        }
+                        if App.is-appimage && App.menu-managed-elsewhere: Notice {
+                            text: @tr("Le menu des applications est déjà géré par {} : OpenMKey n'ajoute pas d'entrée en double.", App.menu-manager);
+                            icon: Icons.check;
+                            tone: 3;
+                        }
+                    }
+                    // ---- 5 ready
+                    if root.step == 5: VerticalLayout {
+                        spacing: 16px;
+                        HorizontalLayout {
+                            alignment: start;
+                            Rectangle {
+                                width: 110px;
+                                height: 110px;
+                                Image {
+                                    source: Shapes.sunny;
+                                    width: 110px;
+                                    height: 110px;
+                                    colorize: Theme.primary;
+                                    transform-rotation: Theme.revealed ? 180deg : 0deg;
+                                    transform-scale: Theme.revealed ? 1 : 0.5;
+                                    animate transform-rotation, transform-scale { duration: Theme.slow; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+                                }
+                                Icon {
+                                    source: Icons.celebration;
+                                    size: 50px;
+                                    tint: Theme.on-primary;
+                                }
+                            }
+                        }
+                        Headline {
+                            text: @tr("Tout est prêt !");
+                            font-size: root.width < 900px ? 34px : 44px;
+                            wrap: word-wrap;
+                        }
+                        Body {
+                            text: App.devices.length > 0 ? @tr("{} périphérique(s) détecté(s). Vous pourrez revenir à cet assistant depuis les Paramètres.", App.devices.length) : @tr("Aucun périphérique configurable pour l'instant. Branchez-en un, il sera détecté automatiquement.");
+                            font-size: 15px;
+                        }
+                        if App.devices.length == 0: HorizontalLayout {
+                            alignment: start;
+                            Chip {
+                                text: @tr("Activer les périphériques de démo");
+                                has-icon: true;
+                                icon: Icons.science;
+                                clicked => { App.set-option("demo", true); }
+                            }
+                        }
+                    }
+                }
+            }
+            // fixed footer
+            Rectangle {
+                height: 1px;
+                background: Theme.outline-variant.with-alpha(scroll.max-offset > 0 ? 1 : 0);
+            }
+            HorizontalLayout {
+                padding-left: root.wide ? 24px : 8px;
+                padding-right: root.wide ? 24px : 8px;
+                padding-bottom: root.wide ? 8px : 4px;
+                spacing: 12px;
+                alignment: end;
+                if root.step > 0: M3Button {
+                    text: @tr("Retour");
+                    variant: 2;
+                    large: true;
+                    has-icon: true;
+                    icon: Icons.back;
+                    clicked => { App.onboarding-step = root.step - 1; }
+                }
+                M3Button {
+                    text: root.step == root.count - 1 ? @tr("Ouvrir OpenMKey") : root.step == 0 ? @tr("Commencer") : @tr("Continuer");
+                    large: true;
+                    has-icon: true;
+                    icon: root.step == root.count - 1 ? Icons.check : Icons.forward;
+                    clicked => {
+                        if (root.step >= root.count - 1) {
+                            App.onboarding-finish();
+                        } else {
+                            App.onboarding-step = root.step + 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.openmkey.OpenMKey</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>OpenMKey</name>
+  <summary>Configure gaming mice and keyboards on Linux</summary>
+  <summary xml:lang="fr">Configurer souris et claviers gaming sous Linux</summary>
+  <developer id="io.github.aurelienchartier29-netizen">
+    <name>OpenMKey contributors</name>
+  </developer>
+  <description>
+    <p>
+      OpenMKey configures DPI stages, polling rate (up to 8000 Hz), lift-off distance,
+      Motion Sync, Ripple Control, Angle Snapping, debounce, sleep timer, button remapping,
+      macros, the sensor LED colour and per-application profiles. It speaks the
+      ATK/VXE/VGN/Pulsar protocol natively, Logitech HID++ 2.0, the Razer protocol and
+      QMK VIA/Vial, and bridges to libratbag (ratbagd) and OpenRazer.
+    </p>
+    <p>
+      RGB lighting is deliberately left to a lighting application such as OpenRGB:
+      OpenMKey never changes lighting effects. Device access uses udev rules with the
+      uaccess tag; the interface never runs as root.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.openmkey.OpenMKey.desktop</launchable>
+  <url type="homepage">https://github.com/aurelienchartier29-netizen/OpenMKey</url>
+  <url type="bugtracker">https://github.com/aurelienchartier29-netizen/OpenMKey/issues</url>
+  <categories>
+    <category>Settings</category>
+    <category>HardwareSettings</category>
+  </categories>
+  <provides>
+    <binary>openmkey</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.2.0" date="2026-11-25">
+      <description>
+        <p>Custom title bar, single instance, KDE theme, French and English interface,
+        hot-plug without polling, safer device writes, and lighting left to OpenRGB-based tools.</p>
+      </description>
+    </release>
+    <release version="1.1.0" date="2026-11-25"/>
+    <release version="0.1.0" date="2026-11-25"/>
+  </releases>
+</component>

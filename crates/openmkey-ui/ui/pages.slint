@@ -1,0 +1,958 @@
+import { Theme, Icons } from "theme.slint";
+import { App } from "state.slint";
+import { Card, M3Button, IconButton, M3Switch, SliderRow, ButtonGroup, Chip, Swatch, SettingRow, Dropdown, Caption, Title, Body, Notice, Icon, Shapes, TextField, Headline, Stepper, Divider, Badge, LoadingIndicator, ProgressBar, CommandBox } from "widgets.slint";
+
+// ------------------------------------------------------------------ Macros
+component StepRow inherits Rectangle {
+    in property <int> index;
+    in property <int> kind;
+    in property <string> label;
+    in property <int> value;
+    in property <int> depth;
+    min-height: 52px;
+    border-radius: 16px;
+    background: Theme.surface-container-high;
+    HorizontalLayout {
+        padding-left: 12px + root.depth * 22px;
+        padding-right: 8px;
+        spacing: 10px;
+        Rectangle {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: root.kind == 6 ? Theme.tertiary-container : root.kind >= 7 ? Theme.secondary-container : root.kind >= 3 ? Theme.primary-container : Theme.surface-container-highest;
+            Icon {
+                source: root.kind == 6 ? Icons.schedule : root.kind >= 7 ? Icons.repeat : root.kind >= 3 ? Icons.click : root.kind == 0 ? Icons.down : root.kind == 1 ? Icons.up : Icons.keyboard;
+                size: 18px;
+                tint: root.kind == 6 ? Theme.on-tertiary-container : root.kind >= 7 ? Theme.on-secondary-container : root.kind >= 3 ? Theme.on-primary-container : Theme.on-surface-variant;
+            }
+        }
+        Text {
+            text: (root.index + 1) + ".  " + root.label;
+            color: Theme.on-surface;
+            font-family: Theme.font;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        if root.kind == 6: Stepper {
+            value: root.value;
+            minimum: 1;
+            maximum: 60000;
+            step: 10;
+            unit: @tr(" ms");
+            changed(v) => { App.macro-value(root.index, v); }
+        }
+        if root.kind == 7: Stepper {
+            value: root.value;
+            minimum: 1;
+            maximum: 999;
+            step: 1;
+            unit: "×";
+            changed(v) => { App.macro-value(root.index, v); }
+        }
+        IconButton {
+            icon: Icons.up;
+            size: 34px;
+            clicked => { App.macro-move(root.index, -1); }
+        }
+        IconButton {
+            icon: Icons.down;
+            size: 34px;
+            clicked => { App.macro-move(root.index, 1); }
+        }
+        IconButton {
+            icon: Icons.delete;
+            size: 34px;
+            custom-tint: Theme.error;
+            clicked => { App.macro-remove(root.index); }
+        }
+    }
+}
+
+component MacroLibraryCard inherits Card {
+    title: @tr("Bibliothèque");
+    icon: Icons.command;
+    subtitle: App.macros.length + @tr(" macro(s) · enregistrées localement");
+    for m[i] in App.macros: Rectangle {
+        min-height: 56px;
+        border-radius: i == App.macro-index ? 18px : 28px;
+        animate border-radius { duration: 300ms; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+        background: i == App.macro-index ? Theme.secondary-container : mta.has-hover ? Theme.on-surface.with-alpha(0.06) : Theme.on-surface.with-alpha(0);
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            VerticalLayout {
+                alignment: center;
+                Text {
+                    text: m.name;
+                    color: Theme.on-surface;
+                    font-family: Theme.font;
+                    font-size: 14px;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+                Caption {
+                    text: m.detail;
+                }
+            }
+        }
+        mta := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { App.macro-select(i); }
+        }
+    }
+    M3Button {
+        text: @tr("Nouvelle macro");
+        has-icon: true;
+        icon: Icons.add;
+        variant: 1;
+        clicked => { App.macro-new(); }
+    }
+}
+
+component MacroEditorCard inherits Card {
+    title: @tr("Éditeur de macro");
+    icon: Icons.edit;
+    subtitle: App.macro-steps.length + @tr(" étape(s) · touches, clics, délais et boucles");
+    HorizontalLayout {
+        spacing: 10px;
+        name := TextField {
+            text: App.macro-name;
+            placeholder: @tr("Nom de la macro");
+            horizontal-stretch: 1;
+            accepted(t) => { App.macro-rename(t); }
+            edited(t) => { App.macro-rename(t); }
+        }
+        IconButton {
+            icon: Icons.delete;
+            variant: 3;
+            custom-tint: Theme.error;
+            clicked => { App.macro-delete(); }
+        }
+    }
+    rec := FocusScope {
+        height: 64px;
+        key-pressed(e) => {
+            if (App.macro-recording) {
+                App.macro-record-text(e.text, true);
+                return accept;
+            }
+            return reject;
+        }
+        key-released(e) => {
+            if (App.macro-recording) {
+                App.macro-record-text(e.text, false);
+                return accept;
+            }
+            return reject;
+        }
+        Rectangle {
+            border-radius: App.macro-recording ? 20px : 32px;
+            animate border-radius { duration: 400ms; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+            background: App.macro-recording ? Theme.error-container : Theme.surface-container-high;
+            border-width: rec.has-focus && App.macro-recording ? 2px : 0px;
+            border-color: Theme.error;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 12px;
+                VerticalLayout {
+                  alignment: center;
+                  IconButton {
+                    icon: App.macro-recording ? Icons.stop : Icons.record;
+                    variant: 2;
+                    custom-tint: App.macro-recording ? Theme.on-error : Theme.on-primary;
+                    clicked => {
+                        App.macro-toggle-record();
+                        rec.focus();
+                    }
+                  }
+                }
+                Text {
+                    text: App.macro-recording ? @tr("Enregistrement… tapez au clavier (délais capturés), puis Stop.") : @tr("Enregistrer depuis le clavier");
+                    color: App.macro-recording ? Theme.on-error-container : Theme.on-surface;
+                    font-family: Theme.font;
+                    font-size: 14px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        Dropdown {
+            horizontal-stretch: 1;
+            items: App.macro-key-labels;
+            text: @tr("+ Touche");
+            picked(i) => { App.macro-add-key(2, i); }
+        }
+        Dropdown {
+            horizontal-stretch: 1;
+            items: [@tr("Clic gauche"), @tr("Clic droit"), @tr("Clic milieu"), @tr("Précédent"), @tr("Suivant")];
+            text: @tr("+ Clic souris");
+            picked(i) => { App.macro-add(5, i); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Chip {
+            text: @tr("Délai");
+            has-icon: true;
+            icon: Icons.schedule;
+            clicked => { App.macro-add(6, 50); }
+        }
+        Chip {
+            text: @tr("Boucle");
+            has-icon: true;
+            icon: Icons.repeat;
+            clicked => { App.macro-add(7, 3); }
+        }
+        Chip {
+            text: @tr("Fin de boucle");
+            clicked => { App.macro-add(8, 0); }
+        }
+    }
+    if App.macro-steps.length == 0: Notice {
+        text: @tr("Macro vide : enregistrez au clavier ou ajoutez des étapes.");
+    }
+    property <int> depth-acc: 0;
+    for st[i] in App.macro-steps: StepRow {
+        index: i;
+        kind: st.kind;
+        label: st.label;
+        value: st.value;
+        depth: 0;
+    }
+    Divider { }
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        M3Button {
+            text: App.macro-playing ? @tr("Lecture…") : @tr("Tester");
+            has-icon: true;
+            icon: Icons.play;
+            enabled: !App.macro-playing && App.macro-steps.length > 0;
+            clicked => { App.macro-play(); }
+        }
+        if App.caps.macros: Dropdown {
+            width: 180px;
+            items: App.macro-slot-labels;
+            current: App.macro-slot;
+            text: App.macro-slot-labels[App.macro-slot];
+            picked(i) => { App.macro-slot = i; }
+        }
+        if App.caps.macros: M3Button {
+            text: @tr("Envoyer à l'appareil");
+            variant: 1;
+            has-icon: true;
+            icon: Icons.upload;
+            enabled: App.macro-steps.length > 0;
+            clicked => { App.macro-upload(App.macro-slot); }
+        }
+    }
+    Caption {
+        text: @tr("Le test passe par /dev/uinput (option « macros logicielles » des règles udev). Les claviers VIA/QMK déroulent les boucles à l'envoi.");
+        wrap: word-wrap;
+        font-weight: 500;
+    }
+}
+
+export component MacrosPage inherits VerticalLayout {
+    in property <bool> wide: true;
+    spacing: 16px;
+    if root.wide: HorizontalLayout {
+        spacing: 16px;
+        MacroLibraryCard {
+            order: 0;
+            width: 270px;
+        }
+        VerticalLayout {
+            alignment: start;
+            horizontal-stretch: 1;
+            MacroEditorCard {
+                order: 1;
+            }
+        }
+    }
+    if !root.wide: MacroLibraryCard {
+        order: 0;
+    }
+    if !root.wide: MacroEditorCard {
+        order: 1;
+    }
+}
+
+export component ProfilesPage inherits VerticalLayout {
+    spacing: 16px;
+    Card {
+        order: 0;
+        title: @tr("Profils automatiques par application");
+        icon: Icons.apps;
+        subtitle: @tr("Détection : ") + App.watch-backend;
+        SettingRow {
+            title: @tr("Bascule automatique");
+            subtitle: @tr("Applique le profil associé à l'application au premier plan (ou au processus lancé)");
+            icon: Icons.sparkle;
+            checked: App.auto-switch;
+            toggled(v) => { App.set-auto-switch(v); }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Badge {
+                text: @tr("Au premier plan : ") + (App.focused-app != "" ? App.focused-app : @tr("inconnu"));
+                bg: Theme.surface-container-highest;
+                fg: Theme.on-surface-variant;
+                has-icon: true;
+                icon: Icons.touch;
+            }
+            Badge {
+                text: @tr("Profil actif : ") + (App.active-sw-profile != "" ? App.active-sw-profile : @tr("aucun"));
+                has-icon: true;
+                icon: Icons.check;
+            }
+        }
+    }
+    Card {
+        order: 1;
+        title: App.current-id != "" ? @tr("Profils logiciels · ") + App.info.name : @tr("Profils logiciels");
+        icon: Icons.layers;
+        subtitle: @tr("Instantanés de la configuration, réappliqués à la demande ou par règle");
+        if App.current-id == "": Notice {
+            text: @tr("Sélectionnez d'abord un périphérique.");
+        }
+        for p[i] in App.profiles: Rectangle {
+            min-height: 68px;
+            border-radius: 22px;
+            background: p.active ? Theme.primary-container : Theme.surface-container-high;
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 10px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    width: 190px;
+                    Text {
+                        text: p.name;
+                        color: p.active ? Theme.on-primary-container : Theme.on-surface;
+                        font-family: Theme.display-font;
+                        font-size: 17px;
+                        font-weight: 700;
+                        overflow: elide;
+                    }
+                    Caption {
+                        text: p.active ? @tr("Par défaut") : "";
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    TextField {
+                        text: p.detail;
+                        placeholder: @tr("Applications : cs2, valorant, firefox…");
+                        accepted(t) => { App.profile-apps(i, t); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    M3Button {
+                        text: @tr("Appliquer");
+                        variant: 0;
+                        clicked => { App.profile-apply(i); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    IconButton {
+                        icon: Icons.check;
+                        variant: p.active ? 2 : 3;
+                        clicked => { App.profile-fallback(i); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    IconButton {
+                        icon: Icons.delete;
+                        custom-tint: Theme.error;
+                        clicked => { App.profile-delete(i); }
+                    }
+                }
+            }
+        }
+        if App.current-id != "": HorizontalLayout {
+            spacing: 10px;
+            pname := TextField {
+                placeholder: @tr("Nom du nouveau profil (ex. FPS 800 DPI)");
+                horizontal-stretch: 1;
+                accepted(t) => {
+                    App.profile-save(t);
+                    self.text = "";
+                }
+            }
+            M3Button {
+                text: @tr("Enregistrer l'état actuel");
+                has-icon: true;
+                icon: Icons.save;
+                clicked => {
+                    App.profile-save(pname.text);
+                    pname.text = "";
+                }
+            }
+        }
+        Caption {
+            text: @tr("Saisissez les noms de processus ou classes de fenêtre séparés par des virgules, puis Entrée. ✓ = profil appliqué quand aucune règle ne correspond.");
+            wrap: word-wrap;
+            font-weight: 500;
+        }
+    }
+}
+
+// ------------------------------------------------------------------ HID console
+export component ConsolePage inherits VerticalLayout {
+    spacing: 16px;
+    property <int> kind: 0;
+    property <int> read-len: 64;
+    Card {
+        order: 2;
+        title: @tr("Console HID · rétro-ingénierie");
+        icon: Icons.terminal;
+        subtitle: App.current-id != "" ? App.info.name + " · " + App.info.path : @tr("Aucun périphérique");
+        if !App.caps.raw: Notice {
+            text: @tr("Ce périphérique n'expose pas d'accès brut (pont D-Bus, démo ou hidraw inaccessible).");
+            tone: 1;
+            icon: Icons.warning;
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            hexin := TextField {
+                placeholder: @tr("08 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 4A");
+                mono: true;
+                horizontal-stretch: 1;
+                accepted(t) => { App.raw-send(t, root.kind, root.read-len); }
+            }
+            M3Button {
+                text: @tr("Envoyer");
+                has-icon: true;
+                icon: Icons.upload;
+                enabled: App.caps.raw;
+                clicked => { App.raw-send(hexin.text, root.kind, root.read-len); }
+            }
+        }
+        FlexboxLayout {
+            spacing: 16px;
+            cross-axis-alignment: center;
+            ButtonGroup {
+                min-width: 420px;
+                items: [@tr("Output"), @tr("Set Feature"), @tr("Get Feature"), @tr("Lire Input")];
+                selected: root.kind;
+                item-height: 40px;
+                picked(i) => { root.kind = i; }
+            }
+            Caption {
+                text: @tr("Octets à lire");
+                vertical-alignment: center;
+            }
+            Stepper {
+                value: root.read-len;
+                minimum: 0;
+                maximum: 1024;
+                step: 1;
+                changed(v) => { root.read-len = v; }
+            }
+        }
+        FlexboxLayout {
+            spacing: 10px;
+            Chip {
+                text: @tr("Écoute du trafic OpenMKey");
+                selected: App.sniff;
+                clicked => { App.set-sniff(!App.sniff); }
+            }
+            Chip {
+                text: @tr("Effacer");
+                has-icon: true;
+                icon: Icons.delete;
+                clicked => { App.clear-log(); }
+            }
+        }
+        Rectangle {
+            min-height: 360px;
+            border-radius: 20px;
+            background: Theme.surface-container-lowest;
+            clip: true;
+            Flickable {
+                mouse-drag-pan-enabled: false;
+                content-height: Math.max(self.height, App.log.length * 22px + 16px);
+                for l[i] in App.log: Text {
+                    x: 14px;
+                    y: 8px + i * 22px;
+                    width: parent.width - 28px;
+                    height: 22px;
+                    text: l.text;
+                    color: l.dir == 0 ? Theme.primary : l.dir == 1 ? Theme.tertiary : l.dir == 3 ? Theme.error : Theme.on-surface-variant;
+                    font-family: "monospace";
+                    font-size: 12px;
+                    overflow: elide;
+                }
+            }
+        }
+        Notice {
+            text: @tr("Astuce : capturez le trafic du logiciel officiel (machine virtuelle Windows + usbmon/Wireshark sous Linux), rejouez les trames ici, puis décrivez-les dans un pilote openmkey-core. Le premier octet est l'ID de rapport.");
+        }
+    }
+}
+
+// ------------------------------------------------------------------ Settings
+component AppearanceCard inherits Card {
+    property <float> hue: 265;
+    title: @tr("Apparence");
+    icon: Icons.palette;
+    subtitle: App.opt-follow-system ? @tr("Couleurs et mode clair / sombre de KDE, suivis en direct") : @tr("Palette tonale dynamique générée depuis une couleur source");
+    SettingRow {
+        title: @tr("Suivre le thème de KDE");
+        subtitle: @tr("Accent et mode clair / sombre du bureau (portail XDG, sinon kdeglobals)");
+        icon: Icons.contrast;
+        checked: App.opt-follow-system;
+        toggled(v) => { App.set-option("follow-system", v); }
+    }
+    if !App.opt-follow-system: VerticalLayout {
+        spacing: 10px;
+        Caption {
+            text: @tr("Thème de l'application");
+        }
+        ButtonGroup {
+            items: [@tr("Clair"), @tr("Sombre"), "AMOLED"];
+            selected: App.theme-mode;
+            item-height: 40px;
+            picked(i) => { App.set-theme-mode(i); }
+        }
+    }
+    SettingRow {
+        title: @tr("Animations réduites");
+        subtitle: @tr("Désactive les transitions et les rebonds");
+        icon: Icons.slow-motion;
+        checked: App.opt-reduced-motion;
+        toggled(v) => { App.set-option("reduced-motion", v); }
+    }
+    if !App.opt-follow-system: VerticalLayout {
+        spacing: 10px;
+        Caption {
+            text: @tr("Couleur source");
+        }
+        FlexboxLayout {
+            spacing: 10px;
+            for c in [#6750A4, #0061A4, #006E1C, #9C4146, #8B5000, #006A6A, #B4136D, #5B5F00, #FF5722]: Swatch {
+                swatch: c;
+                size: 40px;
+                selected: App.seed == c;
+                clicked => { App.set-seed(c); }
+            }
+        }
+        SliderRow {
+            label: @tr("Teinte libre");
+            display: Math.round(root.hue) + "°";
+            minimum: 0;
+            maximum: 360;
+            step: 2;
+            value: root.hue;
+            fine: false;
+            accent: App.hue-color(root.hue);
+            changed(v) => {
+                root.hue = v;
+                App.set-seed(App.hue-color(v));
+            }
+        }
+    }
+    Divider { }
+    SettingRow {
+        title: @tr("Barre de titre de l'application");
+        subtitle: @tr("Désactivé : barre de titre du bureau. Appliqué à la prochaine ouverture de la fenêtre");
+        icon: Icons.window;
+        checked: App.opt-custom-titlebar;
+        toggled(v) => { App.set-option("custom-titlebar", v); }
+    }
+    Caption {
+        text: @tr("Langue");
+    }
+    ButtonGroup {
+        items: [@tr("Automatique"), "Français", "English"];
+        selected: App.language-index;
+        item-height: 40px;
+        picked(i) => { App.set-language(i); }
+    }
+}
+
+component DriversCard inherits Card {
+    title: @tr("Pilotes & passerelles");
+    icon: Icons.extension;
+    subtitle: @tr("Ordre de détection et écosystème libre");
+    FlexboxLayout {
+        spacing: 8px;
+        Badge {
+            text: App.ratbag-available ? @tr("ratbagd actif") : @tr("ratbagd absent");
+            bg: App.ratbag-available ? Theme.primary-container : Theme.surface-container-highest;
+            fg: App.ratbag-available ? Theme.on-primary-container : Theme.on-surface-variant;
+        }
+        Badge {
+            text: App.openrazer-available ? @tr("OpenRazer actif") : @tr("OpenRazer absent");
+            bg: App.openrazer-available ? Theme.primary-container : Theme.surface-container-highest;
+            fg: App.openrazer-available ? Theme.on-primary-container : Theme.on-surface-variant;
+        }
+    }
+    SettingRow {
+        title: @tr("Préférer libratbag / OpenRazer");
+        subtitle: @tr("Si le démon gère l'appareil, il est prioritaire sur le pilote natif");
+        icon: Icons.link;
+        checked: App.opt-bridges;
+        toggled(v) => { App.set-option("bridges", v); }
+    }
+    SettingRow {
+        title: @tr("Sonder les interfaces inconnues");
+        subtitle: @tr("Teste le protocole ATK/Pulsar sur les interfaces HID propriétaires (lecture seule)");
+        icon: Icons.radar;
+        checked: App.opt-aggressive;
+        toggled(v) => { App.set-option("aggressive", v); }
+    }
+    SettingRow {
+        title: @tr("Mode développeur");
+        subtitle: @tr("Affiche la console HID, qui envoie des trames brutes. À réserver à l'étude de protocoles");
+        icon: Icons.bug;
+        checked: App.opt-developer;
+        toggled(v) => { App.set-option("developer", v); }
+    }
+    SettingRow {
+        title: @tr("Périphériques de démonstration");
+        subtitle: @tr("Souris 8K et clavier Hall Effect simulés pour découvrir l'interface");
+        icon: Icons.science;
+        checked: App.opt-demo;
+        toggled(v) => { App.set-option("demo", v); }
+    }
+}
+
+component UdevCard inherits Card {
+    title: @tr("Accès matériel (udev)");
+    icon: Icons.shield;
+    subtitle: App.udev-installed ? @tr("Règles installées : ") + @tr("/etc/udev/rules.d/70-openmkey.rules") : @tr("Règles non installées");
+    if App.udev-denied > 0: Notice {
+        text: App.udev-denied + @tr(" nœud(s) hidraw inaccessible(s) pour votre utilisateur.");
+        tone: 1;
+        icon: Icons.warning;
+    }
+    if App.udev-installed && !App.udev-current: Notice {
+        text: @tr("Les règles installées viennent d'une ancienne version : réinstallez-les pour retirer les anciens droits.");
+        tone: 1;
+        icon: Icons.warning;
+    }
+    Caption {
+        text: @tr("Accès accordé uniquement à la personne connectée à la session (TAG+=\"uaccess\"). Jamais de MODE=\"0666\".");
+        wrap: word-wrap;
+        font-weight: 500;
+    }
+    SettingRow {
+        title: @tr("Macros logicielles (uinput)");
+        subtitle: @tr("Autorise la création d'un clavier virtuel pour tester/jouer les macros");
+        icon: Icons.keyboard;
+        checked: App.opt-uinput;
+        toggled(v) => { App.set-option("uinput", v); }
+    }
+    FlexboxLayout {
+        spacing: 10px;
+        M3Button {
+            text: App.udev-installed ? @tr("Réinstaller les règles") : @tr("Installer les règles");
+            has-icon: true;
+            icon: Icons.shield;
+            clicked => { App.install-udev(); }
+        }
+        M3Button {
+            text: @tr("Copier");
+            variant: 2;
+            has-icon: true;
+            icon: Icons.copy;
+            clicked => { App.copy-text(App.udev-preview); }
+        }
+    }
+    Rectangle {
+        height: 200px;
+        border-radius: 16px;
+        background: Theme.surface-container-lowest;
+        clip: true;
+        Flickable {
+            mouse-drag-pan-enabled: false;
+            content-height: pre.preferred-height + 20px;
+            pre := Text {
+                x: 12px;
+                y: 10px;
+                width: parent.width - 24px;
+                text: App.udev-preview;
+                color: Theme.on-surface-variant;
+                font-family: "monospace";
+                font-size: 11px;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
+component AboutCard inherits Card {
+    title: @tr("À propos d'OpenMKey");
+    icon: Icons.info;
+    subtitle: @tr("Version ") + App.version + @tr(" · GPL-3.0-or-later");
+    for c in App.catalogue: VerticalLayout {
+        spacing: 2px;
+        Text {
+            text: c.name;
+            color: Theme.on-surface;
+            font-family: Theme.font;
+            font-size: 14px;
+            font-weight: 700;
+            wrap: word-wrap;
+        }
+        Caption {
+            text: c.detail;
+            wrap: word-wrap;
+            font-weight: 500;
+        }
+    }
+    Caption {
+        text: @tr("Protocoles : madr (Apache-2.0), python-pulsar-mouse-tool (MIT), libatk-rs (GPL-3.0), OpenRazer, Solaar/libratbag, QMK/VIA/Vial. Police dérivée de Google Sans Flex (OFL), icônes Material Symbols (Apache-2.0).");
+        wrap: word-wrap;
+        font-weight: 500;
+    }
+}
+
+component ApplicationCard inherits Card {
+    title: @tr("Application");
+    icon: Icons.rocket;
+    subtitle: @tr("Mises à jour, démarrage et arrière-plan");
+    // --- updates
+    Rectangle {
+        min-height: 76px;
+        border-radius: 22px;
+        background: App.update-state == 3 || App.update-state == 5 ? Theme.primary-container : Theme.surface-container-high;
+        animate background { duration: Theme.medium; }
+        HorizontalLayout {
+            padding: 14px;
+            spacing: 14px;
+            VerticalLayout {
+                alignment: center;
+                if App.update-state == 1 || App.update-state == 4: LoadingIndicator {
+                    size: 44px;
+                    contained: true;
+                }
+                if App.update-state != 1 && App.update-state != 4: Rectangle {
+                    width: 44px;
+                    height: 44px;
+                    Image {
+                        source: Shapes.cookie9;
+                        width: 44px;
+                        height: 44px;
+                        colorize: App.update-state == 3 || App.update-state == 5 ? Theme.primary : App.update-state == 6 ? Theme.error-container : Theme.surface-container-highest;
+                        transform-rotation: App.update-state * 40deg;
+                        animate transform-rotation { duration: Theme.slow; easing: cubic-bezier(0.2, 1.3, 0.4, 1); }
+                    }
+                    Icon {
+                        source: App.update-state == 2 ? Icons.check : App.update-state == 6 ? Icons.error : Icons.update;
+                        size: 22px;
+                        tint: App.update-state == 3 || App.update-state == 5 ? Theme.on-primary : App.update-state == 6 ? Theme.on-error-container : Theme.on-surface-variant;
+                    }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 4px;
+                horizontal-stretch: 1;
+                Text {
+                    text: App.update-state == 3 ? @tr("OpenMKey ") + App.update-version + @tr(" est disponible") : App.update-state == 5 ? @tr("Mise à jour installée") : @tr("OpenMKey ") + App.version;
+                    color: App.update-state == 3 || App.update-state == 5 ? Theme.on-primary-container : Theme.on-surface;
+                    font-family: Theme.display-font;
+                    font-size: 17px;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                Caption {
+                    text: App.update-text;
+                    wrap: word-wrap;
+                    font-weight: 500;
+                    color: App.update-state == 3 || App.update-state == 5 ? Theme.on-primary-container : Theme.on-surface-variant;
+                }
+                if App.update-state == 4: ProgressBar {
+                    progress: App.update-progress;
+                }
+            }
+        }
+    }
+    FlexboxLayout {
+        spacing: 10px;
+        if App.update-state != 3 && App.update-state != 5: M3Button {
+            text: @tr("Rechercher les mises à jour");
+            variant: 1;
+            has-icon: true;
+            icon: Icons.refresh;
+            enabled: App.update-state != 1 && App.update-state != 4;
+            clicked => { App.check-updates(); }
+        }
+        if App.update-state == 3 && App.can-self-update: M3Button {
+            text: @tr("Installer et redémarrer");
+            has-icon: true;
+            icon: Icons.cloud-download;
+            clicked => { App.install-update(); }
+        }
+        if App.update-state == 5: M3Button {
+            text: @tr("Redémarrer maintenant");
+            has-icon: true;
+            icon: Icons.reset;
+            clicked => { App.restart-app(); }
+        }
+        if App.update-state == 3: M3Button {
+            text: App.can-self-update ? @tr("Notes de version") : @tr("Télécharger sur GitHub");
+            variant: App.can-self-update ? 2 : 0;
+            has-icon: true;
+            icon: Icons.open-new;
+            clicked => { App.open-url("release"); }
+        }
+        M3Button {
+            text: @tr("Page GitHub");
+            variant: 3;
+            has-icon: true;
+            icon: Icons.open-new;
+            clicked => { App.open-url("repo"); }
+        }
+    }
+    if App.update-state == 3 && App.update-notes != "": Rectangle {
+        border-radius: 18px;
+        background: Theme.surface-container-lowest;
+        min-height: 60px;
+        max-height: 160px;
+        clip: true;
+        Flickable {
+            mouse-drag-pan-enabled: false;
+            content-height: notes.preferred-height + 24px;
+            notes := Text {
+                x: 14px;
+                y: 12px;
+                width: parent.width - 28px;
+                text: App.update-notes;
+                color: Theme.on-surface-variant;
+                font-family: Theme.font;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+    }
+    SettingRow {
+        title: @tr("Rechercher automatiquement");
+        subtitle: @tr("Au démarrage puis toutes les 12 heures, depuis les releases GitHub");
+        icon: Icons.update;
+        checked: App.opt-auto-update;
+        toggled(v) => { App.set-option("auto-update", v); }
+    }
+    if App.is-appimage: SettingRow {
+        title: @tr("Installer automatiquement");
+        subtitle: @tr("Télécharge, vérifie (SHA-256) et remplace l'AppImage ; appliqué au prochain lancement");
+        icon: Icons.cloud-download;
+        checked: App.opt-auto-install;
+        enabled: App.opt-auto-update;
+        toggled(v) => { App.set-option("auto-install", v); }
+    }
+    Divider { }
+    // --- startup & background
+    SettingRow {
+        title: @tr("Lancer à l'ouverture de session");
+        subtitle: @tr("Applique vos profils dès la connexion");
+        icon: Icons.login;
+        checked: App.opt-autostart;
+        toggled(v) => { App.set-option("autostart", v); }
+    }
+    SettingRow {
+        title: @tr("Démarrer réduit");
+        subtitle: @tr("Au démarrage de session, reste discret dans la zone de notification");
+        icon: Icons.minimize;
+        checked: App.opt-start-hidden;
+        enabled: App.opt-autostart;
+        toggled(v) => { App.set-option("start-hidden", v); }
+    }
+    SettingRow {
+        title: @tr("Rester actif en arrière-plan");
+        subtitle: App.tray-available ? @tr("Fermer la fenêtre garde OpenMKey dans la barre système (profils automatiques, batterie) jusqu'à l'extinction") : @tr("Fermer la fenêtre garde OpenMKey actif ; relancez-le pour rouvrir la fenêtre (barre système indisponible)");
+        icon: Icons.tray;
+        checked: App.opt-background;
+        toggled(v) => { App.set-option("background", v); }
+    }
+    Divider { }
+    FlexboxLayout {
+        spacing: 10px;
+        if !App.menu-managed-elsewhere: M3Button {
+            text: App.menu-integrated ? @tr("Retirer du menu des applications") : @tr("Ajouter au menu des applications");
+            variant: App.menu-integrated ? 2 : 1;
+            has-icon: true;
+            icon: Icons.install-desktop;
+            clicked => { App.integrate-menu(!App.menu-integrated); }
+        }
+        M3Button {
+            text: @tr("Relancer l'assistant");
+            variant: 2;
+            has-icon: true;
+            icon: Icons.wave;
+            clicked => { App.rerun-onboarding(); }
+        }
+    }
+}
+export component SettingsPage inherits VerticalLayout {
+    in property <bool> wide: true;
+    spacing: 16px;
+    if root.wide: HorizontalLayout {
+        spacing: 16px;
+        VerticalLayout {
+            spacing: 16px;
+            horizontal-stretch: 1;
+            preferred-width: 10px;
+            min-width: 300px;
+            alignment: start;
+            ApplicationCard {
+                order: 0;
+            }
+            AppearanceCard {
+                order: 2;
+            }
+            DriversCard {
+                order: 4;
+            }
+        }
+        VerticalLayout {
+            spacing: 16px;
+            horizontal-stretch: 1;
+            preferred-width: 10px;
+            min-width: 300px;
+            alignment: start;
+            UdevCard {
+                order: 1;
+            }
+            AboutCard {
+                order: 3;
+            }
+        }
+    }
+    if !root.wide: VerticalLayout {
+        spacing: 16px;
+        ApplicationCard {
+            order: 0;
+        }
+        UdevCard {
+            order: 1;
+        }
+        AppearanceCard {
+            order: 2;
+        }
+        DriversCard {
+            order: 3;
+        }
+        AboutCard {
+            order: 4;
+        }
+    }
+}

@@ -1,0 +1,608 @@
+import { Theme, Icons } from "theme.slint";
+import { App } from "state.slint";
+import { DpiStageUi } from "types.slint";
+import { Card, M3Button, IconButton, M3Switch, SliderRow, ButtonGroup, Chip, Swatch, SettingRow, Dropdown, Caption, Title, Body, Notice, Icon, Shapes, Badge } from "widgets.slint";
+
+component StagePill inherits Rectangle {
+    in property <int> index;
+    in property <DpiStageUi> stage;
+    in property <bool> editing;
+    in property <bool> active;
+    in property <bool> xy;
+    in property <bool> colors;
+    in property <bool> narrow: false;
+    callback clicked();
+    min-width: 62px;
+    max-width: 160px;
+    min-height: 92px;
+    horizontal-stretch: 1;
+    border-radius: root.editing ? 24px : ta.pressed ? 16px : 32px;
+    animate border-radius { duration: Theme.medium; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
+    transform-scale: ta.pressed ? 0.93 : root.editing ? 1.0 : 0.97;
+    animate transform-scale { duration: Theme.medium; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+    background: root.editing ? Theme.primary-container : Theme.surface-container-high;
+    animate background { duration: Theme.fast; }
+    border-width: root.active ? 2px : 0px;
+    border-color: Theme.primary;
+    VerticalLayout {
+        padding: 8px;
+        spacing: 2px;
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            spacing: 5px;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 5px;
+                    background: root.colors ? root.stage.color : Theme.outline;
+                    border-width: 1px;
+                    border-color: Theme.outline-variant;
+                }
+            }
+            Caption {
+                text: root.active ? @tr("Actif") : root.narrow ? "" + (root.index + 1) : @tr("Palier ") + (root.index + 1);
+                color: root.active ? Theme.primary : Theme.on-surface-variant;
+                font-weight: 700;
+            }
+        }
+        Text {
+            text: root.stage.x;
+            horizontal-alignment: center;
+            font-family: Theme.display-font;
+            font-weight: 800;
+            font-size: root.narrow ? 19px : 26px;
+            color: root.editing ? Theme.on-primary-container : Theme.on-surface;
+            animate font-size { duration: Theme.fast; }
+        }
+        Caption {
+            text: root.xy && root.stage.x != root.stage.y ? @tr("Y ") + root.stage.y : @tr("DPI");
+            horizontal-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component DpiCard inherits Card {
+    title: @tr("Capteur · paliers DPI");
+    icon: Icons.speed;
+    subtitle: @tr("Palier actif ") + (App.state.active-stage + 1) + " · " + root.cur.x + (App.caps.dpi-xy && root.cur.x != root.cur.y ? @tr(" × ") + root.cur.y : "") + @tr(" DPI · plage ") + App.caps.dpi-min + "–" + App.caps.dpi-max;
+    property <int> edit: App.state.active-stage;
+    property <int> token: App.reveal-token;
+    property <bool> linked: App.state.stages[App.state.active-stage].x == App.state.stages[App.state.active-stage].y;
+    property <float> hue: 270;
+    property <DpiStageUi> cur: App.state.stages[root.edit];
+    changed token => {
+        root.edit = App.state.active-stage;
+        root.linked = root.cur.x == root.cur.y;
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        for s[i] in App.state.stages: StagePill {
+            index: i;
+            stage: s;
+            editing: i == root.edit;
+            active: i == App.state.active-stage;
+            xy: App.caps.dpi-xy;
+            colors: App.caps.dpi-colors;
+            narrow: App.state.stages.length >= 6;
+            clicked => {
+                root.edit = i;
+                root.linked = s.x == s.y;
+                if (i != App.state.active-stage) {
+                    App.set-active-stage(i);
+                }
+            }
+        }
+        if App.caps.dpi-max-stages > 1: VerticalLayout {
+            alignment: center;
+            spacing: 8px;
+            IconButton {
+                icon: Icons.add;
+                variant: 1;
+                enabled: App.state.stages.length < App.caps.dpi-max-stages;
+                clicked => { App.set-stage-count(App.state.stages.length + 1); }
+            }
+            IconButton {
+                icon: Icons.remove;
+                variant: 3;
+                enabled: App.state.stages.length > Math.max(1, App.caps.dpi-min-stages);
+                clicked => {
+                    root.edit = Math.min(root.edit, App.state.stages.length - 2);
+                    App.set-stage-count(App.state.stages.length - 1);
+                }
+            }
+        }
+    }
+    SliderRow {
+        label: root.linked ? @tr("Sensibilité du palier ") + (root.edit + 1) : @tr("Palier ") + (root.edit + 1) + @tr(" · axe X");
+        minimum: App.caps.dpi-min;
+        maximum: App.caps.dpi-max;
+        step: App.caps.dpi-step;
+        value: root.cur.x;
+        unit: @tr(" DPI");
+        sqrt-scale: true;
+        track: 40px;
+        has-icon: true;
+        icon: Icons.speed;
+        changed(v) => { App.set-dpi(root.edit, v, root.linked ? v : root.cur.y); }
+    }
+    if !root.linked: SliderRow {
+        label: @tr("Axe Y");
+        minimum: App.caps.dpi-min;
+        maximum: App.caps.dpi-max;
+        step: App.caps.dpi-step;
+        value: root.cur.y;
+        unit: @tr(" DPI");
+        accent: Theme.tertiary;
+        sqrt-scale: true;
+        track: 40px;
+        has-icon: true;
+        icon: Icons.swap;
+        changed(v) => { App.set-dpi(root.edit, root.cur.x, v); }
+    }
+    FlexboxLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+        Caption {
+            text: @tr("Préréglages");
+        }
+        for d in [400, 800, 1600, 3200, 6400]: Chip {
+            text: d;
+            selected: root.cur.x == d && root.cur.y == d;
+            clicked => { App.set-dpi(root.edit, d, d); }
+        }
+        if App.caps.dpi-xy: HorizontalLayout {
+            spacing: 10px;
+            padding-left: 12px;
+            Caption {
+                text: @tr("X / Y liés");
+                vertical-alignment: center;
+            }
+            M3Switch {
+                checked: root.linked;
+                toggled(v) => {
+                    root.linked = v;
+                    if (v) {
+                        App.set-dpi(root.edit, root.cur.x, root.cur.x);
+                    }
+                }
+            }
+        }
+    }
+    if App.caps.dpi-colors: FlexboxLayout {
+        spacing: 10px;
+        cross-axis-alignment: center;
+        Caption {
+            text: @tr("Couleur LED");
+        }
+        for c in [#FF3B30, #FF9F0A, #FFD60A, #30D158, #0A84FF, #5E5CE6, #BF5AF2, #FFFFFF]: Swatch {
+            swatch: c;
+            size: 30px;
+            selected: root.cur.color == c;
+            clicked => { App.set-stage-color(root.edit, c); }
+        }
+        SliderRow {
+            min-width: 200px;
+            horizontal-stretch: 1;
+            label: @tr("Teinte");
+            display: Math.round(root.hue) + "°";
+            minimum: 0;
+            maximum: 360;
+            step: 5;
+            value: root.hue;
+            fine: false;
+            track: 16px;
+            accent: App.hue-color(root.hue);
+            changed(v) => {
+                root.hue = v;
+                App.set-stage-color(root.edit, App.hue-color(v));
+            }
+        }
+    }
+}
+
+export component PollingCard inherits Card {
+    title: @tr("Fréquence d'interrogation");
+    icon: Icons.graphic-eq;
+    subtitle: App.state.polling >= 1000 ? (App.state.polling / 1000) + @tr(" kHz · ") + (1000000 / App.state.polling) + @tr(" µs entre rapports") : App.state.polling + @tr(" Hz");
+    ButtonGroup {
+        items: App.caps.polling-labels;
+        selected: App.state.polling-index;
+        picked(i) => { App.set-polling(App.caps.polling[i]); }
+    }
+    if App.state.polling >= 4000: Notice {
+        text: @tr("Au-delà de 1000 Hz, branchez le dongle 4K/8K sur un port USB direct (pas de hub) ; la charge CPU augmente.");
+        icon: Icons.info;
+    }
+}
+
+export component LodCard inherits Card {
+    title: @tr("Distance de décollage (LOD)");
+    icon: Icons.straighten;
+    subtitle: @tr("Le capteur cesse de suivre à ") + (App.state.lod / 10) + @tr(" mm");
+    if App.caps.lod-presets.length > 0: ButtonGroup {
+        items: App.caps.lod-labels;
+        selected: App.state.lod-index;
+        picked(i) => { App.set-lod(App.caps.lod-presets[i]); }
+    }
+    if App.caps.lod-fine: SliderRow {
+        label: @tr("Réglage fin (au dixième)");
+        minimum: App.caps.lod-min;
+        maximum: App.caps.lod-max;
+        step: 1;
+        value: App.state.lod;
+        display: (App.state.lod / 10) + @tr(" mm");
+        stops: App.caps.lod-max - App.caps.lod-min + 1;
+        has-icon: true;
+        icon: Icons.straighten;
+        changed(v) => { App.set-lod(v); }
+    }
+}
+
+export component SensorCard inherits Card {
+    title: @tr("Traitement du capteur");
+    icon: Icons.sensors;
+    subtitle: @tr("Options du firmware (PAW3395 / PAW3950…)");
+    if App.caps.sensor-modes.length > 0: VerticalLayout {
+        spacing: 8px;
+        Caption {
+            text: @tr("Mode performance");
+        }
+        ButtonGroup {
+            items: App.caps.sensor-modes;
+            selected: App.state.sensor-mode;
+            picked(i) => { App.set-sensor-mode(i); }
+        }
+    }
+    if App.caps.motion-sync: SettingRow {
+        title: "Motion Sync";
+        subtitle: @tr("Aligne les lectures capteur sur l'interrogation USB (+~0,5 ms de latence)");
+        icon: Icons.sync;
+        checked: App.state.motion-sync;
+        toggled(v) => { App.set-toggle("motion-sync", v); }
+    }
+    if App.caps.ripple: SettingRow {
+        title: "Ripple Control";
+        subtitle: @tr("Lisse le bruit du capteur à très haute sensibilité");
+        icon: Icons.waves;
+        checked: App.state.ripple;
+        toggled(v) => { App.set-toggle("ripple", v); }
+    }
+    if App.caps.angle: SettingRow {
+        title: "Angle Snapping";
+        subtitle: @tr("Corrige les tracés vers des lignes droites");
+        icon: Icons.architecture;
+        checked: App.state.angle;
+        toggled(v) => { App.set-toggle("angle", v); }
+    }
+    if App.caps.long-range: SettingRow {
+        title: @tr("Mode longue portée");
+        subtitle: @tr("Puissance radio accrue (autonomie réduite)");
+        icon: Icons.radar;
+        checked: App.state.long-range;
+        toggled(v) => { App.set-toggle("long-range", v); }
+    }
+    if App.caps.calibration: M3Button {
+        text: @tr("Calibrer sur la surface actuelle");
+        variant: 1;
+        has-icon: true;
+        icon: Icons.adjust;
+        clicked => { App.action("calibrate"); }
+    }
+}
+
+export component ClickCard inherits Card {
+    title: @tr("Clics · anti-rebond");
+    icon: Icons.click;
+    subtitle: @tr("Délai de debounce des switchs : ") + App.state.debounce + @tr(" ms");
+    if App.caps.debounce-values.length > 0: ButtonGroup {
+        items: App.caps.debounce-labels;
+        selected: App.state.debounce-index;
+        picked(i) => { App.set-debounce(App.caps.debounce-values[i]); }
+    }
+    if App.caps.debounce-values.length == 0: SliderRow {
+        label: @tr("Debounce");
+        minimum: App.caps.debounce-min;
+        maximum: App.caps.debounce-max;
+        step: App.caps.debounce-step;
+        value: App.state.debounce;
+        unit: @tr(" ms");
+        stops: Math.min(App.caps.debounce-max - App.caps.debounce-min + 1, 31);
+        has-icon: true;
+        icon: Icons.timer;
+        changed(v) => { App.set-debounce(v); }
+    }
+    Caption {
+        text: @tr("0–2 ms : réactivité maximale, risque de double-clic sur switchs usés. 4–8 ms : compromis recommandé.");
+        wrap: word-wrap;
+        font-weight: 500;
+    }
+}
+
+export component EnergyCard inherits Card {
+    title: @tr("Sans-fil & énergie");
+    icon: Icons.bolt;
+    subtitle: App.caps.battery ? (App.state.battery >= 0 ? (App.state.charging ? @tr("En charge") : @tr("Sur batterie")) : @tr("Batterie indisponible (veille ?)")) : @tr("Alimentation USB");
+    if App.caps.battery && App.state.battery >= 0: HorizontalLayout {
+        spacing: 18px;
+        Rectangle {
+            width: 96px;
+            height: 96px;
+            Image {
+                source: Shapes.cookie12;
+                width: 96px;
+                height: 96px;
+                colorize: App.state.charging ? Theme.tertiary-container : Theme.primary-container;
+                transform-rotation: App.state.battery * 1.8deg + (App.state.charging ? (animation-tick() / 40ms) * 1deg : 0deg);
+                animate transform-rotation { duration: App.state.charging ? 0ms : Theme.slow; easing: cubic-bezier(0.2, 1.2, 0.4, 1); }
+            }
+            VerticalLayout {
+                alignment: center;
+                Text {
+                    text: App.state.battery + "%";
+                    horizontal-alignment: center;
+                    font-family: Theme.display-font;
+                    font-size: 26px;
+                    font-weight: 800;
+                    color: App.state.charging ? Theme.on-tertiary-container : Theme.on-primary-container;
+                }
+                if App.state.charging: HorizontalLayout {
+                    alignment: center;
+                    Icon {
+                        source: Icons.bolt;
+                        size: 18px;
+                        tint: Theme.on-tertiary-container;
+                    }
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 8px;
+            horizontal-stretch: 1;
+            Rectangle {
+                height: 16px;
+                border-radius: 8px;
+                background: Theme.secondary-container;
+                Rectangle {
+                    x: 0;
+                    width: parent.width * App.state.battery / 100;
+                    border-radius: 8px;
+                    background: App.state.battery <= 15 ? Theme.error : App.state.charging ? Theme.tertiary : Theme.primary;
+                    animate width { duration: Theme.slow; easing: cubic-bezier(0.05, 0.7, 0.1, 1); }
+                }
+            }
+            Caption {
+                text: App.state.voltage > 0 ? @tr("Tension ") + (App.state.voltage / 1000) + @tr(" V") : @tr("Niveau rapporté par l'appareil");
+            }
+        }
+    }
+    if App.caps.has-sleep: SliderRow {
+        label: @tr("Mise en veille après");
+        minimum: App.caps.sleep-min;
+        maximum: App.caps.sleep-max;
+        step: App.caps.sleep-step;
+        value: App.state.sleep;
+        display: App.format-sleep(App.state.sleep);
+        has-icon: true;
+        icon: Icons.bedtime;
+        changed(v) => { App.set-sleep(v); }
+    }
+    if App.caps.power-save: SettingRow {
+        title: @tr("Économie d'énergie");
+        subtitle: @tr("Réduit la fréquence d'interrogation au repos");
+        icon: Icons.eco;
+        checked: App.state.power-save;
+        toggled(v) => { App.set-toggle("power-save", v); }
+    }
+    if App.caps.pairing: M3Button {
+        text: @tr("Appairer avec le dongle 4K/8K");
+        variant: 1;
+        has-icon: true;
+        icon: Icons.link;
+        clicked => { App.action("pair"); }
+    }
+}
+
+// Sensor LED under the mouse. This is the only LED OpenMKey writes besides the DPI stage
+// colours: body, logo and zone lighting belong to TuxRGB.
+export component SensorLedCard inherits Card {
+    title: @tr("LED du capteur");
+    icon: Icons.sensors;
+    subtitle: @tr("Sous la souris · l'éclairage RGB reste géré par TuxRGB");
+    HorizontalLayout {
+        spacing: 16px;
+        Rectangle {
+            width: 52px;
+            height: 52px;
+            border-radius: 26px;
+            background: App.state.sensor-led;
+            border-width: 2px;
+            border-color: Theme.outline-variant;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: App.state.sensor-led.with-alpha(0.6);
+            animate background, drop-shadow-color { duration: Theme.medium; }
+        }
+        Body {
+            text: @tr("Couleur de la petite LED placée à côté du capteur. Elle ne change que lorsque vous choisissez une couleur ici.");
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+    }
+    FlexboxLayout {
+        spacing: 10px;
+        for c in [#FF3B30, #FF9F0A, #FFD60A, #30D158, #00C7BE, #0A84FF, #5E5CE6, #BF5AF2, #FF2D55, #FFFFFF]: Swatch {
+            swatch: c;
+            selected: App.state.sensor-led == c;
+            clicked => { App.set-sensor-led(c); }
+        }
+    }
+}
+
+export component ButtonsCard inherits Card {
+    title: @tr("Boutons");
+    icon: Icons.swap;
+    subtitle: @tr("Remappage écrit dans la mémoire de l'appareil");
+    for b in App.buttons: HorizontalLayout {
+        spacing: 12px;
+        Rectangle {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: Theme.surface-container-highest;
+            Text {
+                text: b.index + 1;
+                color: Theme.on-surface-variant;
+                font-family: Theme.display-font;
+                font-weight: 800;
+                font-size: 15px;
+            }
+        }
+        Text {
+            text: b.name;
+            color: Theme.on-surface;
+            font-family: Theme.font;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+            min-width: 90px;
+            overflow: elide;
+        }
+        Dropdown {
+            items: App.button-presets;
+            text: b.action;
+            horizontal-stretch: 1;
+            picked(i) => { App.set-button(b.index, i); }
+        }
+    }
+}
+
+export component MaintenanceCard inherits Card {
+    title: @tr("Appareil");
+    icon: Icons.memory;
+    subtitle: App.info.driver + " · " + App.info.vidpid;
+    for n in App.info.notes: Notice {
+        text: n;
+        icon: Icons.info;
+    }
+    FlexboxLayout {
+        spacing: 10px;
+        M3Button {
+            text: @tr("Relire l'appareil");
+            variant: 1;
+            has-icon: true;
+            icon: Icons.refresh;
+            clicked => { App.reload(); }
+        }
+        M3Button {
+            text: @tr("Restaurer les valeurs d'origine");
+            variant: 2;
+            has-icon: true;
+            icon: Icons.undo;
+            clicked => { App.restore-session(); }
+        }
+        if App.caps.raw && App.opt-developer: M3Button {
+            text: @tr("Console HID");
+            variant: 2;
+            has-icon: true;
+            icon: Icons.terminal;
+            clicked => { App.page = 3; }
+        }
+        if App.caps.factory-reset: M3Button {
+            text: root.confirm ? @tr("Confirmer la réinitialisation") : @tr("Réglages d'usine");
+            variant: 4;
+            has-icon: true;
+            icon: Icons.reset;
+            clicked => {
+                if (root.confirm) {
+                    App.action("factory-reset");
+                    root.confirm = false;
+                } else {
+                    root.confirm = true;
+                }
+            }
+        }
+    }
+    property <bool> confirm: false;
+}
+
+export component MousePage inherits VerticalLayout {
+    in property <bool> wide: true;
+    spacing: 16px;
+    property <bool> sensor: App.caps.motion-sync || App.caps.ripple || App.caps.angle || App.caps.sensor-modes.length > 0 || App.caps.calibration || App.caps.long-range;
+    property <bool> energy: App.caps.battery || App.caps.has-sleep || App.caps.power-save || App.caps.pairing;
+    if App.caps.has-dpi: DpiCard {
+        order: 0;
+    }
+    if root.wide: HorizontalLayout {
+        spacing: 16px;
+        VerticalLayout {
+            spacing: 16px;
+            horizontal-stretch: 1;
+            preferred-width: 10px;
+            min-width: 300px;
+            alignment: start;
+            if App.caps.polling.length > 0: PollingCard {
+                order: 1;
+            }
+            if App.caps.has-lod: LodCard {
+                order: 3;
+            }
+            if App.caps.has-debounce: ClickCard {
+                order: 5;
+            }
+            if App.caps.buttons: ButtonsCard {
+                order: 7;
+            }
+        }
+        VerticalLayout {
+            spacing: 16px;
+            horizontal-stretch: 1;
+            preferred-width: 10px;
+            min-width: 300px;
+            alignment: start;
+            if root.sensor: SensorCard {
+                order: 2;
+            }
+            if root.energy: EnergyCard {
+                order: 4;
+            }
+            if App.caps.sensor-led: SensorLedCard {
+                order: 6;
+            }
+        }
+    }
+    if !root.wide: VerticalLayout {
+        spacing: 16px;
+        if App.caps.polling.length > 0: PollingCard {
+            order: 1;
+        }
+        if root.sensor: SensorCard {
+            order: 2;
+        }
+        if App.caps.has-lod: LodCard {
+            order: 3;
+        }
+        if root.energy: EnergyCard {
+            order: 4;
+        }
+        if App.caps.has-debounce: ClickCard {
+            order: 5;
+        }
+        if App.caps.sensor-led: SensorLedCard {
+            order: 6;
+        }
+        if App.caps.buttons: ButtonsCard {
+            order: 7;
+        }
+    }
+    MaintenanceCard {
+        order: 8;
+    }
+}
